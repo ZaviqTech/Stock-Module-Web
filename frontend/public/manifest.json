@@ -1,0 +1,50 @@
+{
+  "name": "Stock Module",
+  "short_name": "StockModule",
+  "description": "Stock & Inventory Management System",
+  "start_url": "/products",
+  "scope": "/",
+  "id": "/products",
+  "display": "standalone",
+  "display_override": ["standalone", "window-controls-overlay", "minimal-ui"],
+  "background_color": "#FAF7F2",
+  "theme_color": "#1B1A17",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Products & Stock",
+      "short_name": "Products",
+      "description": "View inventory and stock status",
+      "url": "/products",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Add Product",
+      "short_name": "Add Item",
+      "description": "Add new jewelry product to stock",
+      "url": "/products/new",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Collections",
+      "short_name": "Collections",
+      "description": "Manage catalog collections",
+      "url": "/products/collections",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "Necklace": {
+    "sub_type": ["Choker", "Collar / Hasli", "Short Necklace", "Haram / Long Set", "Rani Haar", "Mala", "Tushi", "Dokiya", "Sita Haar", "Kanthi", "Other"],
+    "length_fit": ["Choker / Throat", "Short / Collarbone", "Mid-Chest", "Long Haram"],
+    "back_closure": ["Dori / Thread", "Back Gold Chain", "Box / Hook Clasp", "Not Visible"],
+    "build_look": ["Solid / Compact", "Broad / Hollow-Look", "Flexible / Mesh", "Multi-Layer / String"],
+    "jewellery_type": ["Calcutta / Bengali", "Antique / Temple", "Nakshi", "Kundan / Polki / Jadau", "Jadtar / Pachi", "Rajkot / Gujarati", "Bombay / CNC", "Coimbatore / Kerala", "Turkish / Italian", "Casting / Micro-Setting", "Meenakari", "Plain Traditional", "Other"],
+    "craft_work": ["Filigree / Jali", "Chhilai / Hand-Cut", "Rawa / Granulation", "CNC / Laser Diamond-Cut", "Taar / Wire", "Mesh / Jaal", "Ghungroo / Drops", "Meenakari Enamel", "Kundan Foil", "Micro-Pave", "Plain Smooth", "Other"],
+    "motif": ["Floral", "Peacock / Bird", "Temple / Deity", "Mango / Kairi", "Geometric", "Coin / Kasu", "Abstract", "Plain / None"],
+    "finish": ["High Gloss", "Matte / Satin", "Antique Oxidized (Geru)", "Sandblast", "Dual (Matte + Gloss)", "Rhodium"],
+    "metal_tone": ["Yellow Gold", "Rose Gold", "White / Rhodium", "Two-Tone", "Three-Tone", "Antique Dark Gold"],
+    "stone_look": ["Plain Metal (No Stones)", "Natural Diamond", "Polki / Uncut", "CZ / AD", "Ruby / Kempu", "Emerald / Panna", "Pearl / Moti", "Navratna", "Multi-Color"]
+  },
+  "Earrings": {
+    "sub_type": ["Jhumka", "Chandbali", "Tops / Stud", "Sui-Dhaga", "Bali / Hoop", "Drop / Dangler", "Kaanphool", "Ear-Cuff", "Other"],
+    "closure_type": ["Bombay Screw Back", "Push Back", "Hinged Snap / Bali Lock", "Hook / Fishhook", "Chain / Sui-Dhaga", "Not Visible"],
+    "build_look": ["Solid / Compact", "Broad / Hollow-Look", "Flexible / Dangling", "Multi-Tier"],
+    "jewellery_type": ["Calcutta / Bengali", "Antique / Temple", "Nakshi", "Kundan / Polki / Jadau", "Jadtar / Pachi", "Rajkot / Gujarati", "Bombay / CNC", "Coimbatore / Kerala", "Turkish / Italian", "Casting / Micro-Setting", "Meenakari", "Plain Traditional", "Other"],
+    "craft_work": ["Filigree / Jali", "Chhilai / Hand-Cut", "Rawa / Granulation", "CNC / Laser Diamond-Cut", "Taar / Wire", "Mesh / Jaal", "Ghungroo / Drops", "Meenakari Enamel", "Kundan Foil", "Micro-Pave", "Plain Smooth", "Other"],
+    "motif": ["Floral", "Peacock / Bird", "Temple / Deity", "Mango / Kairi", "Geometric", "Coin / Kasu", "Abstract", "Plain / None"],
+    "finish": ["High Gloss", "Matte / Satin", "Antique Oxidized (Geru)", "Sandblast", "Dual (Matte + Gloss)", "Rhodium"],
+    "metal_tone": ["Yellow Gold", "Rose Gold", "White / Rhodium", "Two-Tone", "Three-Tone", "Antique Dark Gold"],
+    "stone_look": ["Plain Metal (No Stones)", "Natural Diamond", "Polki / Uncut", "CZ / AD", "Ruby / Kempu", "Emerald / Panna", "Pearl / Moti", "Navratna", "Multi-Color"]
+  },
+  "Bangle / Kada / Bracelet": {
+    "sub_type": ["Patla", "Kada", "Kangan", "Chudi", "Oval Bracelet", "Chain / Tennis Bracelet", "Mangalsutra Bracelet", "Other"],
+    "lock_type": ["Slip-On Closed", "Screw Openable", "Hinged Snap / Spring", "Lobster / Box Clasp", "Adjustable", "Not Visible"],
+    "pack_type": ["Single Piece", "Pair (2 pcs)", "Set (4+ pcs)"],
+    "build_look": ["Solid / Compact", "Broad / Hollow-Look", "Flexible / Chain-Link", "Wire / Rigid Pipe"],
+    "jewellery_type": ["Calcutta / Bengali", "Antique / Temple", "Nakshi", "Kundan / Polki / Jadau", "Jadtar / Pachi", "Rajkot / Gujarati", "Bombay / CNC", "Coimbatore / Kerala", "Turkish / Italian", "Casting / Micro-Setting", "Meenakari", "Plain Traditional", "Other"],
+    "craft_work": ["Filigree / Jali", "Chhilai / Hand-Cut", "Rawa / Granulation", "CNC / Laser Diamond-Cut", "Taar / Wire", "Mesh / Jaal", "Ghungroo / Drops", "Meenakari Enamel", "Kundan Foil", "Micro-Pave", "Plain Smooth", "Other"],
+    "motif": ["Floral", "Peacock / Bird", "Temple / Deity", "Mango / Kairi", "Geometric", "Coin / Kasu", "Abstract", "Plain / None"],
+    "finish": ["High Gloss", "Matte / Satin", "Antique Oxidized (Geru)", "Sandblast", "Dual (Matte + Gloss)", "Rhodium"],
+    "metal_tone": ["Yellow Gold", "Rose Gold", "White / Rhodium", "Two-Tone", "Three-Tone", "Antique Dark Gold"],
+    "stone_look": ["Plain Metal (No Stones)", "Natural Diamond", "Polki / Uncut", "CZ / AD", "Ruby / Kempu", "Emerald / Panna", "Pearl / Moti", "Navratna", "Multi-Color"]
+  },
+  "Ring": {
+    "sub_type": ["Band", "Solitaire", "Cluster / Halo", "Cocktail / Broad", "Vanki / V-Shape", "Couple Band", "Navratna / Astrological", "Adjustable", "Other"],
+    "band_profile": ["Thin Delicate", "Medium", "Wide / Broad"],
+    "build_look": ["Solid / Compact", "Hollow / Broad-Look", "Filigree / Openwork"],
+    "jewellery_type": ["Calcutta / Bengali", "Antique / Temple", "Nakshi", "Kundan / Polki / Jadau", "Jadtar / Pachi", "Rajkot / Gujarati", "Bombay / CNC", "Coimbatore / Kerala", "Turkish / Italian", "Casting / Micro-Setting", "Meenakari", "Plain Traditional", "Other"],
+    "craft_work": ["Filigree / Jali", "Chhilai / Hand-Cut", "Rawa / Granulation", "CNC / Laser Diamond-Cut", "Taar / Wire", "Ghungroo / Drops", "Meenakari Enamel", "Kundan Foil", "Micro-Pave", "Plain Smooth", "Other"],
+    "motif": ["Floral", "Peacock / Bird", "Temple / Deity", "Mango / Kairi", "Geometric", "Heart / Infinity", "Abstract", "Plain / None"],
+    "finish": ["High Gloss", "Matte / Satin", "Antique Oxidized (Geru)", "Sandblast", "Dual (Matte + Gloss)", "Rhodium"],
+    "metal_tone": ["Yellow Gold", "Rose Gold", "White / Rhodium", "Two-Tone", "Three-Tone", "Antique Dark Gold"],
+    "stone_look": ["Plain Metal (No Stones)", "Natural Diamond", "Polki / Uncut", "CZ / AD", "Ruby / Kempu", "Emerald / Panna", "Pearl / Moti", "Navratna", "Multi-Color"]
+  },
+  "Mangalsutra": {
+    "sub_type": ["Short Daily", "Long Vati", "Diamond Pendant Mangalsutra", "Calcutta / Fancy Gold", "Bracelet Mangalsutra", "Other"],
+    "bead_pattern": ["Single Black-Bead Line", "Double Black-Bead Line", "Gold + Black Alternating", "Full Gold Chain (No Beads)"],
+    "pendant_style": ["Vati (Double Cup)", "Solitaire / Minimal", "Floral / Cluster", "Antique / Temple", "Bar / Geometric", "Other"],
+    "build_look": ["Delicate / Daily", "Medium Traditional", "Heavy Bridal"],
+    "jewellery_type": ["Calcutta / Bengali", "Antique / Temple", "Nakshi", "Bombay / CNC", "Turkish / Italian", "Casting / Micro-Setting", "Meenakari", "Plain Traditional", "Other"],
+    "craft_work": ["Filigree / Jali", "Chhilai / Hand-Cut", "Rawa / Granulation", "CNC / Laser Diamond-Cut", "Ghungroo / Drops", "Meenakari Enamel", "Micro-Pave", "Plain Smooth", "Other"],
+    "motif": ["Floral", "Peacock / Bird", "Temple / Deity", "Geometric", "Heart / Infinity", "Plain / None"],
+    "finish": ["High Gloss", "Matte / Satin", "Antique Oxidized (Geru)", "Dual (Matte + Gloss)", "Rhodium"],
+    "metal_tone": ["Yellow Gold", "Rose Gold", "White / Rhodium", "Two-Tone", "Antique Dark Gold"],
+    "stone_look": ["Plain Metal (No Stones)", "Natural Diamond", "CZ / AD", "Ruby / Kempu", "Emerald / Panna", "Pearl / Moti", "Multi-Color"]
+  },
+  "Chain": {
+    "sub_type": ["Box", "Rope / Twist", "Curb / Flat", "Figaro", "Singapore", "Wheat / Spiga", "Mala / Bead Chain", "Nawabi / Indo-Italian", "Other"],
+    "thickness_look": ["Thin Delicate", "Medium Daily", "Heavy / Bold"],
+    "jewellery_type": ["Bombay / CNC", "Turkish / Italian", "Coimbatore / Kerala", "Calcutta / Bengali", "Plain Traditional", "Other"],
+    "craft_work": ["CNC / Laser Diamond-Cut", "Mesh / Jaal", "Beaded / Stringing", "Plain Smooth", "Other"],
+    "finish": ["High Gloss", "Matte / Satin", "Rhodium", "Dual (Matte + Gloss)"],
+    "metal_tone": ["Yellow Gold", "Rose Gold", "White / Rhodium", "Two-Tone", "Three-Tone"]
+  },
+  "Pendant / Pendant Set": {
+    "sub_type": ["Daily Minimal", "Religious / Deity", "Alphabet / Initial", "Motif Pendant", "Bridal / Heavy Pendant", "Pendant + Earring Set", "Other"],
+    "build_look": ["Delicate / Flat", "3D / Sculpted", "Hollow / Broad-Look"],
+    "jewellery_type": ["Calcutta / Bengali", "Antique / Temple", "Nakshi", "Kundan / Polki / Jadau", "Bombay / CNC", "Turkish / Italian", "Casting / Micro-Setting", "Meenakari", "Plain Traditional", "Other"],
+    "craft_work": ["Filigree / Jali", "Chhilai / Hand-Cut", "Rawa / Granulation", "CNC / Laser Diamond-Cut", "Meenakari Enamel", "Kundan Foil", "Micro-Pave", "Plain Smooth", "Other"],
+    "motif": ["Floral", "Peacock / Bird", "Temple / Deity", "Mango / Kairi", "Geometric", "Heart / Infinity", "Abstract", "Plain / None"],
+    "finish": ["High Gloss", "Matte / Satin", "Antique Oxidized (Geru)", "Dual (Matte + Gloss)", "Rhodium"],
+    "metal_tone": ["Yellow Gold", "Rose Gold", "White / Rhodium", "Two-Tone", "Three-Tone", "Antique Dark Gold"],
+    "stone_look": ["Plain Metal (No Stones)", "Natural Diamond", "Polki / Uncut", "CZ / AD", "Ruby / Kempu", "Emerald / Panna", "Pearl / Moti", "Navratna", "Multi-Color"]
+  },
+  "Nath / Nosepin": {
+    "sub_type": ["Press-On / Clip Nath", "Hoop / Bali Nath", "Marathi / Maharashtrian Nath", "Single Stone Nosepin", "Floral Nosepin", "Other"],
+    "closure_type": ["Screw Wire", "Press Clip", "L-Pin / Straight Pin", "Hoop Lock", "Not Visible"],
+    "jewellery_type": ["Antique / Temple", "Kundan / Polki / Jadau", "Rajkot / Gujarati", "Bombay / CNC", "Casting / Micro-Setting", "Plain Traditional", "Other"],
+    "craft_work": ["Filigree / Jali", "Rawa / Granulation", "Ghungroo / Drops", "Kundan Foil", "Micro-Pave", "Plain Smooth", "Other"],
+    "motif": ["Floral", "Peacock / Bird", "Mango / Kairi", "Geometric", "Plain / None"],
+    "finish": ["High Gloss", "Matte / Satin", "Antique Oxidized (Geru)", "Rhodium"],
+    "metal_tone": ["Yellow Gold", "Rose Gold", "White / Rhodium", "Two-Tone", "Antique Dark Gold"],
+    "stone_look": ["Plain Metal (No Stones)", "Natural Diamond", "Polki / Uncut", "CZ / AD", "Ruby / Kempu", "Emerald / Panna", "Pearl / Moti", "Multi-Color"]
+  },
+  "Payal / Anklet": {
+    "sub_type": ["Chain / Daily Payal", "Ghungroo Traditional Payal", "Kada / Rigid Anklet", "Bridal Heavy Payal", "Other"],
+    "jewellery_type": ["Antique / Temple", "Rajkot / Gujarati", "Bombay / CNC", "Coimbatore / Kerala", "Turkish / Italian", "Meenakari", "Plain Traditional", "Other"],
+    "craft_work": ["Filigree / Jali", "Ghungroo / Drops", "Meenakari Enamel", "Mesh / Jaal", "Plain Smooth", "Other"],
+    "motif": ["Floral", "Peacock / Bird", "Geometric", "Abstract", "Plain / None"],
+    "finish": ["High Gloss", "Matte / Satin", "Antique Oxidized (Geru)", "Rhodium"],
+    "metal_tone": ["Yellow Gold", "Rose Gold", "White / Rhodium", "Two-Tone", "Antique Dark Gold"],
+    "stone_look": ["Plain Metal (No Stones)", "CZ / AD", "Pearl / Moti", "Multi-Color"]
+  },
+  "Maang Tikka": {
+    "sub_type": ["Borla", "Chandbali Tikka", "Minimal Drop Tikka", "Passa / Side Jhoomar", "Matha Patti", "Other"],
+    "jewellery_type": ["Antique / Temple", "Kundan / Polki / Jadau", "Jadtar / Pachi", "Rajkot / Gujarati", "Meenakari", "Plain Traditional", "Other"],
+    "craft_work": ["Filigree / Jali", "Rawa / Granulation", "Ghungroo / Drops", "Meenakari Enamel", "Kundan Foil", "Micro-Pave", "Plain Smooth", "Other"],
+    "motif": ["Floral", "Peacock / Bird", "Temple / Deity", "Mango / Kairi", "Geometric", "Plain / None"],
+    "finish": ["High Gloss", "Matte / Satin", "Antique Oxidized (Geru)", "Dual (Matte + Gloss)"],
+    "metal_tone": ["Yellow Gold", "Rose Gold", "Two-Tone", "Antique Dark Gold"],
+    "stone_look": ["Plain Metal (No Stones)", "Natural Diamond", "Polki / Uncut", "CZ / AD", "Ruby / Kempu", "Emerald / Panna", "Pearl / Moti", "Multi-Color"]
+  },
+  "Coin / Bar / Article": {
+    "sub_type": ["Gold Bar", "Gold Coin", "Silver Bar", "Silver Coin", "Silver Article / Utensil", "Gold / Silver Sheet Art Work", "Idol / Murti", "Other"],
+    "motif": ["Laxmi / Ganesh", "Religious / Deity", "Floral", "Plain Bullion / Hallmarked", "Gift / Greeting", "Other"],
+    "finish": ["High Gloss / Mirror Proof", "Matte / Frost", "Antique Oxidized", "Dual (Matte + Gloss)", "Plain Cast"],
+    "metal_tone": ["Yellow Gold", "Silver", "Antique Silver", "Two-Tone"]
+  },
+  "Other": {
+    "sub_type": ["Bajuband", "Kamarband", "Brooch / Saree Pin", "Hair Accessory", "Coin / Bar", "Other"],
+    "jewellery_type": ["Calcutta / Bengali", "Antique / Temple", "Nakshi", "Kundan / Polki / Jadau", "Rajkot / Gujarati", "Bombay / CNC", "Casting / Micro-Setting", "Meenakari", "Plain Traditional", "Other"],
+    "craft_work": ["Filigree / Jali", "Chhilai / Hand-Cut", "Rawa / Granulation", "CNC / Laser Diamond-Cut", "Ghungroo / Drops", "Meenakari Enamel", "Kundan Foil", "Micro-Pave", "Plain Smooth", "Other"],
+    "motif": ["Floral", "Peacock / Bird", "Temple / Deity", "Mango / Kairi", "Geometric", "Coin / Kasu", "Abstract", "Plain / None"],
+    "finish": ["High Gloss", "Matte / Satin", "Antique Oxidized (Geru)", "Sandblast", "Dual (Matte + Gloss)", "Rhodium"],
+    "metal_tone": ["Yellow Gold", "Rose Gold", "White / Rhodium", "Two-Tone", "Three-Tone", "Antique Dark Gold"],
+    "stone_look": ["Plain Metal (No Stones)", "Natural Diamond", "Polki / Uncut", "CZ / AD", "Ruby / Kempu", "Emerald / Panna", "Pearl / Moti", "Navratna", "Multi-Color"]
+  }
+}

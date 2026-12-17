@@ -1,0 +1,37 @@
+# Databases
+*.sqlite3
+*.db
+backend/db.sqlite3
+db.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+backend/venv/
+backend/.env
+.env
+
+# Uploads & Media (Keep images safe from git)
+media/
+backend/media/*
+!backend/media/bulk_uploads/Product_Import_Template.xlsx
+
+# Node & Next.js
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+frontend/.env*.local
+admin-frontend/node_modules/
+admin-frontend/.next/
+admin-frontend/out/
+admin-frontend/.env.local
+admin-frontend/.env*.local
+
+# Logs and system
+*.log
+.DS_Store
+Thumbs.db
+
