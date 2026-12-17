@@ -49,7 +49,7 @@ jobs:
       - name: Deploy to AWS EC2
         uses: appleboy/ssh-action@v1.2.0
         env:
-          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
         with:
           host: ${{ secrets.EC2_HOST }}
@@ -64,4 +64,4 @@ jobs:
             cd /opt/zaviq
             docker compose pull ${{ env.SERVICE_NAME }}
             docker compose up -d --no-deps --remove-orphans ${{ env.SERVICE_NAME }}
-            docker image prune -f
+            docker image prune -f --filter "until=24h"
