@@ -118,16 +118,12 @@ const ProductRow = React.memo(({
   collections = [], 
   handleEditProduct, 
   handleDeleteProduct, 
-  handlePushToWebsiteSingle,
-  handleDirectPushToWebsite,
-  handleDirectRemoveFromWebsite,
   handleViewProduct,
   canEdit = true,
   isSelected = false,
   onToggleSelect,
   handleToggleChecked,
   isUpdatingChecked = false,
-  pushingProductId = null
 }: any) => {
   const prodCollectionNames: string[] = Array.isArray(prod.collections)
     ? prod.collections.map((colItem: any) => {
@@ -272,25 +268,6 @@ const ProductRow = React.memo(({
       {/* 7. NWT (Net Weight) */}
       <td className="px-2 py-2 whitespace-nowrap text-right font-mono text-xs font-bold text-slate-900 align-middle min-w-[65px]">
         {nwt > 0 ? `${nwt.toFixed(3)} g` : '—'}
-      </td>
-
-      {/* 8. Website Status (Y/N) */}
-      <td className="px-2 py-2 whitespace-nowrap text-center align-middle min-w-[65px]">
-        {prod.is_on_website ? (
-          <span
-            className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-300 text-xs font-black font-mono shadow-2xs"
-            title="Pushed to Website: Yes (Y)"
-          >
-            Y
-          </span>
-        ) : (
-          <span
-            className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-400 border border-slate-200 text-xs font-bold font-mono"
-            title="Pushed to Website: No (N)"
-          >
-            N
-          </span>
-        )}
       </td>
 
       {/* 9. Images (N / T / Y) */}
@@ -441,16 +418,12 @@ const ProductMobileCard = React.memo(({
   collections = [], 
   handleEditProduct, 
   handleDeleteProduct, 
-  handlePushToWebsiteSingle,
-  handleDirectPushToWebsite,
-  handleDirectRemoveFromWebsite,
   handleViewProduct,
   canEdit = true,
   isSelected = false,
   onToggleSelect,
   handleToggleChecked,
   isUpdatingChecked = false,
-  pushingProductId = null
 }: any) => {
   const prodCollectionNames: string[] = Array.isArray(prod.collections)
     ? prod.collections.map((colItem: any) => {
@@ -568,13 +541,6 @@ const ProductMobileCard = React.memo(({
           </div>
 
           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-            <span className={`px-1.5 py-0.2 rounded text-[10px] font-bold border font-mono ${
-              prod.is_on_website
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                : 'bg-slate-100 text-slate-500 border-slate-200'
-            }`}>
-              Web: {prod.is_on_website ? 'Y' : 'N'}
-            </span>
             {(() => {
               const img = getImageStatusBadge(prod);
               return (
@@ -887,7 +853,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
       const numId = Number(editId);
       if (!isNaN(numId) && numId > 0) {
         setEditingProductId(numId);
-        setIsBatchPushActive(false);
         setIsCreatingProduct(true);
       }
     }
@@ -912,18 +877,8 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
 
   const [isCreatingProduct, setIsCreatingProduct] = useState(false);
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
-  const [pushingProductId, setPushingProductId] = useState<number | null>(null);
-
-  // Batch Push to Website & Product Selection states
+  // Product Selection states
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
-  const [batchPushProductIds, setBatchPushProductIds] = useState<number[]>([]);
-  const [batchPushCurrentPos, setBatchPushCurrentPos] = useState<number>(0);
-  const [isBatchPushActive, setIsBatchPushActive] = useState<boolean>(false);
-  const [bulkWebsiteAction, setBulkWebsiteAction] = useState<'push' | 'remove' | null>(null);
-  const [isBulkWebsiteLoading, setIsBulkWebsiteLoading] = useState(false);
-  const [directPushProduct, setDirectPushProduct] = useState<any>(null);
-  const [directRemoveProduct, setDirectRemoveProduct] = useState<any>(null);
-  const [isVerifyingWebsite, setIsVerifyingWebsite] = useState(false);
 
   const [isCreatingCollection, setIsCreatingCollection] = useState(false);
   const [editingCollectionId, setEditingCollectionId] = useState<number | null>(null);
@@ -982,7 +937,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
   const [filterMetalType, setFilterMetalType] = useState('');
   const [filterHuid, setFilterHuid] = useState('');
   const [filterIsChecked, setFilterIsChecked] = useState('');
-  const [filterIsOnWebsite, setFilterIsOnWebsite] = useState('');
   const [filterItemType, setFilterItemType] = useState('');
 
   const [dbPurities, setDbPurities] = useState<string[]>([]);
@@ -1291,15 +1245,9 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
     return sum;
   }, [dbGoldTotalNetWeight, dbGoldWeights]);
 
-  // Natural ascending sort by Tag Code with strict status & website filtering
+  // Natural ascending sort by Tag Code with strict status filtering
   const sortedProducts = useMemo(() => {
     let list = [...products];
-
-    if (filterIsOnWebsite === 'true') {
-      list = list.filter((p: any) => Boolean(p.is_on_website));
-    } else if (filterIsOnWebsite === 'false') {
-      list = list.filter((p: any) => !Boolean(p.is_on_website));
-    }
 
     if (filterIsChecked === 'true') {
       list = list.filter((p: any) => Boolean(p.is_checked));
@@ -1315,7 +1263,7 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
       if (!tagB) return -1;
       return tagA.localeCompare(tagB, undefined, { numeric: true, sensitivity: 'base' });
     });
-  }, [products, filterIsOnWebsite, filterIsChecked]);
+  }, [products, filterIsChecked]);
 
   // Pagination states
   const [collectionPage, setCollectionPage] = useState(1);
@@ -1544,7 +1492,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
       metalType?: string;
       huid?: string;
       isChecked?: string;
-      isOnWebsite?: string;
       item?: string;
     },
     isAppend = false
@@ -1577,7 +1524,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
       const activeMetal = extraFilters?.metalType !== undefined ? extraFilters.metalType : filterMetalType;
       const activeHuid = extraFilters?.huid !== undefined ? extraFilters.huid : filterHuid;
       const activeIsChecked = extraFilters?.isChecked !== undefined ? extraFilters.isChecked : filterIsChecked;
-      const activeIsOnWebsite = extraFilters?.isOnWebsite !== undefined ? extraFilters.isOnWebsite : filterIsOnWebsite;
       const activeItem = extraFilters?.item !== undefined ? extraFilters.item : filterItemType;
 
       if (activeTag) url += `&tag=${encodeURIComponent(activeTag)}`;
@@ -1588,7 +1534,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
       if (activeMetal) url += `&metal_type=${encodeURIComponent(activeMetal)}`;
       if (activeHuid) url += `&huid=${encodeURIComponent(activeHuid)}`;
       if (activeIsChecked) url += `&is_checked=${encodeURIComponent(activeIsChecked)}`;
-      if (activeIsOnWebsite) url += `&is_on_website=${encodeURIComponent(activeIsOnWebsite)}`;
       if (activeItem) url += `&item=${encodeURIComponent(activeItem)}`;
       
       const res = await adminFetch(url, { credentials: 'include', signal: controller.signal });
@@ -1691,187 +1636,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
     }
   }, [sortedProducts, selectedProductIds]);
 
-  const handleStartBatchWebsitePush = React.useCallback(() => {
-    if (selectedProductIds.length === 0) {
-      toast.error('Please select at least one product using the checkboxes.');
-      return;
-    }
-    setBatchPushProductIds([...selectedProductIds]);
-    setBatchPushCurrentPos(0);
-    setIsBatchPushActive(true);
-    setEditingProductId(selectedProductIds[0]);
-    setIsCreatingProduct(true);
-  }, [selectedProductIds]);
-
-  const handleDirectPushToWebsite = React.useCallback((prod: any) => {
-    setDirectPushProduct(prod);
-  }, []);
-
-  const executeDirectPushToWebsite = React.useCallback(async () => {
-    if (!directPushProduct) return;
-    const prod = directPushProduct;
-    setDirectPushProduct(null);
-    if (pushingProductId === prod.id) return;
-    setPushingProductId(prod.id);
-    const toastId = `push-${prod.id}`;
-    const prodName = prod.tag ? `"${prod.title || prod.item || 'Item'}" (Tag: ${prod.tag})` : `"${prod.title || prod.id}"`;
-    try {
-      toast.loading(`Pushing ${prodName} to website...`, { id: toastId });
-      const res = await adminFetch(`${API_BASE_URL}/products/${prod.id}/push-website/`, {
-        method: 'POST',
-      });
-      const data = await res.json();
-      if (res.ok && data.success && data.external_status === 'dispatched_successfully') {
-        toast.success(`Successfully pushed ${prodName} to website!`, { id: toastId });
-        updateProductInStore({ id: prod.id, is_on_website: true });
-      } else if (data.external_error) {
-        toast.error(`Website Sync Error: ${data.external_error}`, { id: toastId, duration: 6000 });
-      } else {
-        toast.error(data.error || data.message || 'Failed to push to website', { id: toastId });
-      }
-    } catch (err: any) {
-      toast.error(`Push failed: ${err.message || 'Network connection error'}`, { id: toastId });
-    } finally {
-      setPushingProductId(null);
-    }
-  }, [API_BASE_URL, directPushProduct, pushingProductId, updateProductInStore]);
-
-  const handleDirectRemoveFromWebsite = React.useCallback((prod: any) => {
-    setDirectRemoveProduct(prod);
-  }, []);
-
-  const executeDirectRemoveFromWebsite = React.useCallback(async () => {
-    if (!directRemoveProduct) return;
-    const prod = directRemoveProduct;
-    setDirectRemoveProduct(null);
-    if (pushingProductId === prod.id) return;
-    setPushingProductId(prod.id);
-    const toastId = `remove-web-${prod.id}`;
-    const prodName = prod.tag ? `"${prod.title || prod.item || 'Item'}" (Tag: ${prod.tag})` : `"${prod.title || prod.id}"`;
-    try {
-      toast.loading(`Removing ${prodName} from website...`, { id: toastId });
-      const res = await adminFetch(`${API_BASE_URL}/products/${prod.id}/remove-website/`, {
-        method: 'POST',
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        toast.success(`Successfully removed ${prodName} from website!`, { id: toastId });
-        updateProductInStore({ id: prod.id, is_on_website: false });
-      } else {
-        toast.error(data.error || data.message || 'Failed to remove from website', { id: toastId });
-      }
-    } catch (err: any) {
-      toast.error(`Remove failed: ${err.message || 'Network connection error'}`, { id: toastId });
-    } finally {
-      setPushingProductId(null);
-    }
-  }, [API_BASE_URL, directRemoveProduct, pushingProductId, updateProductInStore]);
-
-  const handleVerifyWebsiteSync = React.useCallback(async () => {
-    setIsVerifyingWebsite(true);
-    const toastId = 'verify-website-sync';
-    try {
-      toast.loading('Checking website server for product presence & deleted items...', { id: toastId });
-      const payload = {
-        product_ids: products.map(p => p.id),
-        tags: products.map(p => p.tag).filter(Boolean),
-      };
-      const res = await adminFetch(`${API_BASE_URL}/products/verify-website-existence/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        const checkedCount = data.checked_count || 0;
-        const missingCount = data.missing_on_website_count || 0;
-        const existingCount = data.existing_on_website_count || 0;
-
-        if (data.status_map) {
-          Object.entries(data.status_map).forEach(([tag, isExists]) => {
-            const matched = products.find(p => (p.tag || '').trim() === tag);
-            if (matched) {
-              updateProductInStore({ id: matched.id, is_on_website: Boolean(isExists) });
-            }
-          });
-        }
-
-        toast.success(
-          `Verified ${checkedCount} products: ${existingCount} live on website, ${missingCount} not found / removed.`,
-          { id: toastId, duration: 4500 }
-        );
-      } else {
-        toast.error(data.error || 'Website verification failed', { id: toastId });
-      }
-    } catch (err: any) {
-      toast.error(`Verification error: ${err.message || 'Could not connect to website server'}`, { id: toastId });
-    } finally {
-      setIsVerifyingWebsite(false);
-    }
-  }, [API_BASE_URL, products, updateProductInStore]);
-
-  const handlePushToWebsiteSingle = React.useCallback((prod: any) => {
-    setBatchPushProductIds([prod.id]);
-    setBatchPushCurrentPos(0);
-    setIsBatchPushActive(true);
-    setEditingProductId(prod.id);
-    setIsCreatingProduct(true);
-  }, []);
-
-  const handleBatchNext = React.useCallback((nextPos: number) => {
-    if (nextPos < batchPushProductIds.length) {
-      setBatchPushCurrentPos(nextPos);
-      setEditingProductId(batchPushProductIds[nextPos]);
-    } else {
-      toast.success('Batch website push completed for all selected products!');
-      setIsBatchPushActive(false);
-      setBatchPushProductIds([]);
-      setSelectedProductIds([]);
-      setIsCreatingProduct(false);
-      setEditingProductId(null);
-      fetchProducts(productPage, searchBackendQuery);
-    }
-  }, [batchPushProductIds, productPage, searchBackendQuery, fetchProducts]);
-
-  const handleBatchPrev = React.useCallback((prevPos: number) => {
-    if (prevPos >= 0 && prevPos < batchPushProductIds.length) {
-      setBatchPushCurrentPos(prevPos);
-      setEditingProductId(batchPushProductIds[prevPos]);
-    }
-  }, [batchPushProductIds]);
-
-  const executeBulkWebsiteAction = React.useCallback(async () => {
-    if (!bulkWebsiteAction || selectedProductIds.length === 0) return;
-    const action = bulkWebsiteAction;
-    setIsBulkWebsiteLoading(true);
-    const toastId = 'bulk-web-action';
-    toast.loading(action === 'push' ? 'Pushing products to website...' : 'Removing products from website...', { id: toastId });
-    try {
-      const res = await adminFetch(`${API_BASE_URL}/products/bulk-push-website/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          product_ids: selectedProductIds,
-          is_on_website: action === 'push',
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        toast.success(data.message || `${action === 'push' ? 'Pushed' : 'Removed'} ${selectedProductIds.length} products on website`, { id: toastId });
-        setBulkWebsiteAction(null);
-        setSelectedProductIds([]);
-        fetchProducts(productPage, searchBackendQuery);
-      } else {
-        toast.error(data.error || 'Failed to update website status', { id: toastId });
-      }
-    } catch (e: any) {
-      toast.error(`Error: ${e?.message || 'Network request failed'}`, { id: toastId });
-    } finally {
-      setIsBulkWebsiteLoading(false);
-      setBulkWebsiteAction(null);
-    }
-  }, [API_BASE_URL, bulkWebsiteAction, selectedProductIds, productPage, searchBackendQuery, fetchProducts]);
-
   useEffect(() => {
     const loadData = async () => {
       const storeState = useAdminDataStore.getState();
@@ -1913,17 +1677,16 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
     setHeaderMetal('gold'); // Keep gold as default on reset
     setFilterHuid('');
     setFilterIsChecked('');
-    setFilterIsOnWebsite('');
     setFilterItemType('');
     setProductPage(1);
     fetchProducts(1, '', '', productPageSize, {
-      tag: '', minWeight: '', maxWeight: '', purity: '', stone: '', metalType: 'gold', huid: '', isChecked: '', isOnWebsite: '', item: ''
+      tag: '', minWeight: '', maxWeight: '', purity: '', stone: '', metalType: 'gold', huid: '', isChecked: '', item: ''
     });
   }, [fetchProducts, productPageSize]);
 
   const hasActiveFilters = Boolean(
     searchQuery || searchBackendQuery || filterCollectionId ||
-    filterTag || filterMinWeight || filterMaxWeight || filterPurity || filterStone || filterHuid || filterIsChecked || filterIsOnWebsite || filterItemType
+    filterTag || filterMinWeight || filterMaxWeight || filterPurity || filterStone || filterHuid || filterIsChecked || filterItemType
   );
 
   const activeFilterPills = React.useMemo(() => {
@@ -1970,14 +1733,8 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
         onClear: () => { setFilterIsChecked(''); fetchProducts(1, searchQuery, filterCollectionId, productPageSize, { isChecked: '' }); }
       });
     }
-    if (filterIsOnWebsite) {
-      pills.push({
-        label: `Status: ${filterIsOnWebsite === 'true' ? 'Pushed to Website' : 'Not Pushed'}`,
-        onClear: () => { setFilterIsOnWebsite(''); fetchProducts(1, searchQuery, filterCollectionId, productPageSize, { isOnWebsite: '' }); }
-      });
-    }
     return pills;
-  }, [filterItemType, filterTag, filterMinWeight, filterMaxWeight, filterPurity, filterStone, filterHuid, filterIsChecked, filterIsOnWebsite, fetchProducts, searchQuery, filterCollectionId, productPageSize]);
+  }, [filterItemType, filterTag, filterMinWeight, filterMaxWeight, filterPurity, filterStone, filterHuid, filterIsChecked, fetchProducts, searchQuery, filterCollectionId, productPageSize]);
 
   const handleAddInfoRow = () => setAdditionalInfo([...additionalInfo, { header: '', description: '' }]);
   const updateInfoRow = (index: number, field: 'header' | 'description', value: string) => {
@@ -2175,7 +1932,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
     setPrimaryImageIndex(primIndex);
     
     setEditingProductId(prod.id);
-    setIsBatchPushActive(false);
     setIsCreatingProduct(true);
   }, [collections, brands]);
 
@@ -2191,7 +1947,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
       return;
     }
     setEditingProductId(null);
-    setIsBatchPushActive(false);
 
     try {
       localStorage.removeItem('bullionkart_product_draft');
@@ -2700,52 +2455,14 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
             {/* Quick action buttons */}
             {canEdit && (
               <div className="flex items-center gap-2 shrink-0">
-                {selectedProductIds.length > 0 ? (
-                  <div className="flex items-center gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl shadow-md border border-slate-700">
-                    <span className="text-xs font-bold text-amber-400">
-                      {selectedProductIds.length} Selected
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleStartBatchWebsitePush}
-                      className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold py-1 px-3 text-xs rounded-lg transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer"
-                    >
-                      <Edit className="w-3.5 h-3.5" /> Open Forms
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBulkWebsiteAction('push')}
-                      className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1 px-3 text-xs rounded-lg transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer"
-                      title="Update/Push selected products directly to website"
-                    >
-                      <Globe className="w-3.5 h-3.5" /> Push to Web
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBulkWebsiteAction('remove')}
-                      className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold py-1 px-3 text-xs rounded-lg transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer"
-                      title="Remove selected products from website"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" /> Remove from Web
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProductIds([])}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" /> Cancel
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <Link 
-                      href="/products/new"
-                      className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-1.5 px-3 text-xs rounded-lg transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer h-[36px]"
-                    >
-                      <Plus className="w-3.5 h-3.5 text-slate-950" /> Add Product
-                    </Link>
-                  </div>
-                )}
+                <div className="flex items-center gap-2">
+                  <Link 
+                    href="/products/new"
+                    className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-1.5 px-3 text-xs rounded-lg transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer h-[36px]"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-slate-950" /> Add Product
+                  </Link>
+                </div>
               </div>
             )}
 
@@ -3088,34 +2805,21 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
                     Status
                   </label>
                   <select
-                    value={filterIsOnWebsite ? (filterIsOnWebsite === 'true' ? 'website_true' : 'website_false') : (filterIsChecked ? (filterIsChecked === 'true' ? 'checked_true' : 'checked_false') : '')}
+                    value={filterIsChecked ? (filterIsChecked === 'true' ? 'checked_true' : 'checked_false') : ''}
                     onChange={(e) => {
                       const val = e.target.value;
                       if (val === 'checked_true') {
                         setFilterIsChecked('true');
-                        setFilterIsOnWebsite('');
                         setProductPage(1);
-                        fetchProducts(1, searchQuery, undefined, productPageSize, { isChecked: 'true', isOnWebsite: '' });
+                        fetchProducts(1, searchQuery, undefined, productPageSize, { isChecked: 'true' });
                       } else if (val === 'checked_false') {
                         setFilterIsChecked('false');
-                        setFilterIsOnWebsite('');
                         setProductPage(1);
-                        fetchProducts(1, searchQuery, undefined, productPageSize, { isChecked: 'false', isOnWebsite: '' });
-                      } else if (val === 'website_true') {
-                        setFilterIsChecked('');
-                        setFilterIsOnWebsite('true');
-                        setProductPage(1);
-                        fetchProducts(1, searchQuery, undefined, productPageSize, { isChecked: '', isOnWebsite: 'true' });
-                      } else if (val === 'website_false') {
-                        setFilterIsChecked('');
-                        setFilterIsOnWebsite('false');
-                        setProductPage(1);
-                        fetchProducts(1, searchQuery, undefined, productPageSize, { isChecked: '', isOnWebsite: 'false' });
+                        fetchProducts(1, searchQuery, undefined, productPageSize, { isChecked: 'false' });
                       } else {
                         setFilterIsChecked('');
-                        setFilterIsOnWebsite('');
                         setProductPage(1);
-                        fetchProducts(1, searchQuery, undefined, productPageSize, { isChecked: '', isOnWebsite: '' });
+                        fetchProducts(1, searchQuery, undefined, productPageSize, { isChecked: '' });
                       }
                     }}
                     className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-amber-500 cursor-pointer h-[30px]"
@@ -3123,8 +2827,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
                     <option value="">All Products</option>
                     <option value="checked_true">✓ Checked</option>
                     <option value="checked_false">✗ Unchecked</option>
-                    <option value="website_true">🌐 Pushed to Website</option>
-                    <option value="website_false">⚪ Not Pushed to Website</option>
                   </select>
                 </div>
               </div>
@@ -3253,10 +2955,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
                         collections={collections}
                         handleEditProduct={handleEditProduct}
                         handleDeleteProduct={handleDeleteProduct}
-                        handlePushToWebsiteSingle={handlePushToWebsiteSingle}
-                        handleDirectPushToWebsite={handleDirectPushToWebsite}
-                        handleDirectRemoveFromWebsite={handleDirectRemoveFromWebsite}
-                        pushingProductId={pushingProductId}
                         handleViewProduct={handleViewProduct}
                         isSelected={selectedProductIds.includes(prod.id)}
                         onToggleSelect={toggleSelectProduct}
@@ -3295,7 +2993,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
                           <th className="px-2 py-2 whitespace-nowrap text-center align-middle min-w-[50px]">Qty</th>
                           <th className="px-2 py-2 whitespace-nowrap text-right align-middle min-w-[65px]">GWT</th>
                           <th className="px-2 py-2 whitespace-nowrap text-right align-middle min-w-[65px]">NWT</th>
-                          <th className="px-2 py-2 whitespace-nowrap text-center align-middle min-w-[65px]">Website</th>
                           <th className="px-2 py-2 whitespace-nowrap text-center align-middle min-w-[60px]">Images</th>
                           <th className="px-2 py-2 whitespace-nowrap text-center align-middle min-w-[80px]">Making</th>
                           <th className="px-2 py-2 whitespace-nowrap text-center align-middle min-w-[70px]">Bill No</th>
@@ -3312,10 +3009,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
                             page={productPage}
                             handleEditProduct={handleEditProduct}
                             handleDeleteProduct={handleDeleteProduct}
-                            handlePushToWebsiteSingle={handlePushToWebsiteSingle}
-                            handleDirectPushToWebsite={handleDirectPushToWebsite}
-                            handleDirectRemoveFromWebsite={handleDirectRemoveFromWebsite}
-                            pushingProductId={pushingProductId}
                             handleViewProduct={handleViewProduct}
                             isSelected={selectedProductIds.includes(prod.id)}
                             onToggleSelect={toggleSelectProduct}
@@ -3527,22 +3220,13 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
         <div className="relative mb-6">
           <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-200/80 flex-wrap gap-2">
             <div className="flex items-center gap-2.5">
-              <span className={`w-1.5 h-4 rounded-full inline-block ${isBatchPushActive ? 'bg-amber-500' : 'bg-amber-500'}`}></span>
+              <span className="w-1.5 h-4 rounded-full inline-block bg-amber-500"></span>
               <h3 className="text-base font-bold text-slate-900">
-                {isBatchPushActive 
-                  ? `Push to Website: Item ${batchPushCurrentPos + 1} of ${batchPushProductIds.length}`
-                  : editingProductId 
-                    ? 'Edit Product' 
-                    : 'Create New Product'}
+                {editingProductId ? 'Edit Product' : 'Create New Product'}
               </h3>
               {editingProductId && (
                 <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
                   ID: #{editingProductId}
-                </span>
-              )}
-              {isBatchPushActive && (
-                <span className="text-[11px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
-                  Batch Website Push
                 </span>
               )}
             </div>
@@ -3552,7 +3236,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
                 onClick={() => {
                   setIsCreatingProduct(false);
                   setEditingProductId(null);
-                  setIsBatchPushActive(false);
                   clearEditParam();
                   if (products.length === 0 || productTotalPages <= 1) {
                     setProductPage(1);
@@ -3566,13 +3249,8 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
             </div>
           </div>
           <ProductForm
-            key={isBatchPushActive ? `batch-push-${editingProductId}-${batchPushCurrentPos}` : editingProductId ? `prod-${editingProductId}` : 'new-product'}
+            key={editingProductId ? `prod-${editingProductId}` : 'new-product'}
             productId={editingProductId ? editingProductId.toString() : undefined}
-            initialTab={isBatchPushActive ? 'push_website' : 'add_product'}
-            batchProductIds={isBatchPushActive ? batchPushProductIds : undefined}
-            currentBatchPos={batchPushCurrentPos}
-            onBatchNext={handleBatchNext}
-            onBatchPrev={handleBatchPrev}
             onEditExisting={(id) => {
               setEditingProductId(Number(id));
               setIsCreatingProduct(false);
@@ -3581,7 +3259,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
             onCancel={() => {
               setIsCreatingProduct(false);
               setEditingProductId(null);
-              setIsBatchPushActive(false);
               clearEditParam();
               if (products.length === 0 || productTotalPages <= 1) {
                 setProductPage(1);
@@ -3589,15 +3266,11 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
               }
             }}
             onSuccess={() => {
-              if (isBatchPushActive) {
-                handleBatchNext(batchPushCurrentPos + 1);
-              } else {
-                setIsCreatingProduct(false);
-                setEditingProductId(null);
-                clearEditParam();
-                setProductPage(1);
-                fetchProducts(1, searchBackendQuery, filterCollectionId, productPageSize);
-              }
+              setIsCreatingProduct(false);
+              setEditingProductId(null);
+              clearEditParam();
+              setProductPage(1);
+              fetchProducts(1, searchBackendQuery, filterCollectionId, productPageSize);
             }}
           />
         </div>
@@ -3647,51 +3320,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
         confirmText="Load Draft"
         cancelText="Discard"
       />
-
-      {/* CONFIRM BULK WEBSITE ACTION MODAL */}
-      <ConfirmModal
-        isOpen={bulkWebsiteAction !== null}
-        onClose={() => setBulkWebsiteAction(null)}
-        onConfirm={executeBulkWebsiteAction}
-        title={bulkWebsiteAction === 'push' ? 'Push Products to Website?' : 'Remove Products from Website?'}
-        message={
-          bulkWebsiteAction === 'push'
-            ? `Are you sure you want to push and update ${selectedProductIds.length} selected product(s) on the website storefront (backend.szaveri.com)?`
-            : `Are you sure you want to remove ${selectedProductIds.length} selected product(s) from the website? They will be unpublished immediately.`
-        }
-        confirmText={bulkWebsiteAction === 'push' ? 'Push to Website' : 'Remove from Website'}
-        cancelText="Cancel"
-        isDestructive={bulkWebsiteAction === 'remove'}
-        isLoading={isBulkWebsiteLoading}
-      />
-
-      {/* CONFIRM DIRECT SINGLE PUSH TO WEBSITE MODAL */}
-      <ConfirmModal
-        isOpen={directPushProduct !== null}
-        onClose={() => setDirectPushProduct(null)}
-        onConfirm={executeDirectPushToWebsite}
-        title="Push Product to Website?"
-        message={`Are you sure you want to push and update "${directPushProduct?.tag ? `Tag: ${directPushProduct.tag}` : directPushProduct?.title || directPushProduct?.item || 'Product'}" on the website?`}
-        confirmText="Push to Website"
-        cancelText="Cancel"
-        isDestructive={false}
-        isLoading={pushingProductId !== null}
-      />
-
-      {/* CONFIRM DIRECT SINGLE REMOVE FROM WEBSITE MODAL */}
-      <ConfirmModal
-        isOpen={directRemoveProduct !== null}
-        onClose={() => setDirectRemoveProduct(null)}
-        onConfirm={executeDirectRemoveFromWebsite}
-        title="Remove Product from Website?"
-        message={`Are you sure you want to remove "${directRemoveProduct?.tag ? `Tag: ${directRemoveProduct.tag}` : directRemoveProduct?.title || directRemoveProduct?.item || 'Product'}" from the website? It will be unpublished immediately.`}
-        confirmText="Remove from Website"
-        cancelText="Cancel"
-        isDestructive={true}
-        isLoading={pushingProductId !== null}
-      />
-
-
 
       <VisualSearchModal
         isOpen={isVisualSearchModalOpen}

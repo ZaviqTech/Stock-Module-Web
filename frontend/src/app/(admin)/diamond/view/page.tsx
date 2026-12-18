@@ -43,7 +43,6 @@ function DiamondDetailContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isTogglingChecked, setIsTogglingChecked] = useState(false);
-  const [isSyncingWebsite, setIsSyncingWebsite] = useState(false);
 
   useEffect(() => {
     if (!productId) {
@@ -236,34 +235,6 @@ function DiamondDetailContent() {
     }
   };
 
-  const handleWebsitePush = async (isPush: boolean) => {
-    if (!canEdit || !product) return;
-    setIsSyncingWebsite(true);
-    const toastId = `sync-web-${product.id}`;
-    const endpoint = isPush ? 'push-website' : 'remove-website';
-    const actionLabel = isPush ? 'Pushing to' : 'Removing from';
-    try {
-      toast.loading(`${actionLabel} website...`, { id: toastId });
-      const res = await adminFetch(`${API_BASE_URL}/diamond-products/${product.id}/${endpoint}/`, {
-        method: 'POST'
-      });
-      const data = await res.json();
-      if (res.ok && data.success !== false) {
-        setProduct((prev: any) => ({ ...prev, is_on_website: isPush }));
-        toast.success(
-          isPush ? `Diamond ${product.tag} is now LIVE on website!` : `Diamond ${product.tag} removed from website`,
-          { id: toastId }
-        );
-      } else {
-        toast.error(data.error || data.message || 'Website sync failed', { id: toastId });
-      }
-    } catch (err: any) {
-      toast.error(`Sync error: ${err.message || 'Connection failed'}`, { id: toastId });
-    } finally {
-      setIsSyncingWebsite(false);
-    }
-  };
-
   if (isLoading) {
     return (
       <div className="min-h-[500px] flex flex-col items-center justify-center p-8 space-y-3">
@@ -319,38 +290,6 @@ function DiamondDetailContent() {
 
         {/* Action Controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Website Sync Toggle Button */}
-          {canEdit && (
-            <div className="flex items-center">
-              {product.is_on_website ? (
-                <div className="inline-flex items-center gap-1.5 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-300">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-[11px] font-bold text-emerald-800">Live on Web</span>
-                  <button
-                    type="button"
-                    onClick={() => handleWebsitePush(false)}
-                    disabled={isSyncingWebsite}
-                    className="ml-1 text-[10px] font-bold text-rose-600 hover:text-rose-800 bg-white hover:bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded transition-colors"
-                    title="Remove from website"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleWebsitePush(true)}
-                  disabled={isSyncingWebsite}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
-                  title="Push diamond product to website"
-                >
-                  {isSyncingWebsite ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
-                  <span>Push to Web</span>
-                </button>
-              )}
-            </div>
-          )}
-
           {/* Checked Verification Toggle */}
           {!product.is_checked ? (
             <button
@@ -563,20 +502,6 @@ function DiamondDetailContent() {
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Diamond Wt</span>
             <span className="text-xs font-black font-mono text-amber-950 block">
               {totalDiamondCts > 0 ? `${totalDiamondCts.toFixed(3)} cts` : '0.000 cts'}
-            </span>
-          </div>
-
-          {/* 8. Website (Y/N) */}
-          <div className="p-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Website</span>
-            <span
-              className={`inline-block px-2 py-0.5 rounded text-[11px] font-black font-mono ${
-                product.is_on_website
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                  : 'bg-slate-100 text-slate-500 border border-slate-200'
-              }`}
-            >
-              {product.is_on_website ? 'Y' : 'N'}
             </span>
           </div>
         </div>

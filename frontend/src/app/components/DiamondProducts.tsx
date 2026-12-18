@@ -111,7 +111,6 @@ export default function DiamondProducts() {
   const [filterCert, setFilterCert] = useState('');
   const [filterPurity, setFilterPurity] = useState('');
   const [filterChecked, setFilterChecked] = useState('');
-  const [filterWebsite, setFilterWebsite] = useState('');
   const [filterItem, setFilterItem] = useState('');
 
   // Selection
@@ -120,12 +119,7 @@ export default function DiamondProducts() {
   // Action Modals & Loading
   const [deleteProductId, setDeleteProductId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [pushProductId, setPushProductId] = useState<number | null>(null);
-  const [removeProductId, setRemoveProductId] = useState<number | null>(null);
-  const [pushingId, setPushingId] = useState<number | null>(null);
   const [updatingCheckedId, setUpdatingCheckedId] = useState<number | null>(null);
-  const [isVerifyingWebsite, setIsVerifyingWebsite] = useState(false);
-  const [isBulkWebsiteLoading, setIsBulkWebsiteLoading] = useState(false);
 
   // Drag Scroll Refs
   const tableScrollRef = useRef<HTMLDivElement>(null);
@@ -207,7 +201,6 @@ export default function DiamondProducts() {
         if (currentPurity) params.set('purity', currentPurity);
 
         if (filterChecked) params.set('is_checked', filterChecked);
-        if (filterWebsite) params.set('is_on_website', filterWebsite);
 
         const res = await adminFetch(`${API_BASE_URL}/diamond-products/?${params.toString()}`);
         if (res.ok) {
@@ -236,11 +229,11 @@ export default function DiamondProducts() {
         setIsLoadingMore(false);
       }
     },
-    [API_BASE_URL, activeSearch, filterItem, filterShape, filterCert, filterPurity, filterChecked, filterWebsite, pageSize, setDiamondProducts, appendDiamondProducts]
+    [API_BASE_URL, activeSearch, filterItem, filterShape, filterCert, filterPurity, filterChecked, pageSize, setDiamondProducts, appendDiamondProducts]
   );
 
   useEffect(() => {
-    const hasFilters = Boolean(activeSearch || filterItem || filterShape || filterCert || filterPurity || filterChecked || filterWebsite);
+    const hasFilters = Boolean(activeSearch || filterItem || filterShape || filterCert || filterPurity || filterChecked);
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
       if (isDiamondsLoaded && !hasFilters) {
@@ -249,7 +242,7 @@ export default function DiamondProducts() {
       }
     }
     fetchDiamondProducts(1, activeSearch);
-  }, [fetchDiamondProducts, isDiamondsLoaded, activeSearch, filterItem, filterShape, filterCert, filterPurity, filterChecked, filterWebsite]);
+  }, [fetchDiamondProducts, isDiamondsLoaded, activeSearch, filterItem, filterShape, filterCert, filterPurity, filterChecked]);
 
   // Infinite scroll trigger when scrolling near bottom
   useEffect(() => {
@@ -292,7 +285,6 @@ export default function DiamondProducts() {
     setFilterCert('');
     setFilterPurity('');
     setFilterChecked('');
-    setFilterWebsite('');
     setPage(1);
     fetchDiamondProducts(1, '', '');
   };
@@ -399,135 +391,7 @@ export default function DiamondProducts() {
     }
   };
 
-  // Website Actions
-  const executePushToWebsite = async (id: number) => {
-    const prod = products.find(p => p.id === id);
-    if (!prod) return;
-    setPushProductId(null);
-    setPushingId(prod.id);
-    const toastId = `push-diamond-${prod.id}`;
-    try {
-      toast.loading(`Pushing Diamond ${prod.tag} to website...`, { id: toastId });
-      const res = await adminFetch(`${API_BASE_URL}/diamond-products/${prod.id}/push-website/`, {
-        method: 'POST'
-      });
-      const data = await res.json();
-      if (res.ok && data.success !== false) {
-        toast.success(`Diamond ${prod.tag} published on website!`, { id: toastId });
-        setProducts(prev => prev.map(p => (p.id === prod.id ? { ...p, is_on_website: true } : p)));
-      } else {
-        toast.error(data.error || data.message || 'Failed to push to website', { id: toastId });
-      }
-    } catch (err: any) {
-      toast.error(`Network error: ${err.message || 'Push failed'}`, { id: toastId });
-    } finally {
-      setPushingId(null);
-    }
-  };
-
-  const executeRemoveFromWebsite = async (id: number) => {
-    const prod = products.find(p => p.id === id);
-    if (!prod) return;
-    setRemoveProductId(null);
-    setPushingId(prod.id);
-    const toastId = `rem-diamond-${prod.id}`;
-    try {
-      toast.loading(`Removing Diamond ${prod.tag} from website...`, { id: toastId });
-      const res = await adminFetch(`${API_BASE_URL}/diamond-products/${prod.id}/remove-website/`, {
-        method: 'POST'
-      });
-      const data = await res.json();
-      if (res.ok && data.success !== false) {
-        toast.success(`Diamond ${prod.tag} removed from website`, { id: toastId });
-        setProducts(prev => prev.map(p => (p.id === prod.id ? { ...p, is_on_website: false } : p)));
-      } else {
-        toast.error(data.error || data.message || 'Failed to remove from website', { id: toastId });
-      }
-    } catch (err: any) {
-      toast.error(`Network error: ${err.message || 'Removal failed'}`, { id: toastId });
-    } finally {
-      setPushingId(null);
-    }
-  };
-
-  // Bulk Website Push/Remove
-  const handleBulkWebsiteAction = async (action: 'push' | 'remove') => {
-    if (selectedIds.length === 0) return;
-    setIsBulkWebsiteLoading(true);
-    const isPush = action === 'push';
-    const toastId = 'bulk-diamond-web';
-    toast.loading(isPush ? 'Pushing selected diamonds to website...' : 'Removing selected diamonds from website...', {
-      id: toastId
-    });
-    try {
-      const res = await adminFetch(`${API_BASE_URL}/diamond-products/bulk-push-website/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          product_ids: selectedIds,
-          is_on_website: isPush
-        })
-      });
-      const data = await res.json();
-      if (res.ok && data.success !== false) {
-        toast.success(
-          data.message || `${isPush ? 'Pushed' : 'Removed'} ${selectedIds.length} diamonds on website`,
-          { id: toastId }
-        );
-        setProducts(prev =>
-          prev.map(p => (selectedIds.includes(p.id) ? { ...p, is_on_website: isPush } : p))
-        );
-        setSelectedIds([]);
-      } else {
-        toast.error(data.error || 'Failed to update website status', { id: toastId });
-      }
-    } catch (err: any) {
-      toast.error(`Error: ${err.message || 'Network request failed'}`, { id: toastId });
-    } finally {
-      setIsBulkWebsiteLoading(false);
-    }
-  };
-
-  // Verify Website Existence
-  const handleVerifyWebsiteSync = async () => {
-    setIsVerifyingWebsite(true);
-    const toastId = 'verify-diamond-sync';
-    try {
-      toast.loading('Checking website server for diamond existence & deleted items...', { id: toastId });
-      const payload = {
-        product_ids: products.map(p => p.id),
-        tags: products.map(p => p.tag).filter(Boolean)
-      };
-      const res = await adminFetch(`${API_BASE_URL}/diamond-products/verify-website-existence/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (res.ok && data.success !== false) {
-        if (data.status_map) {
-          setProducts(prev =>
-            prev.map(p => {
-              const tag = (p.tag || '').trim();
-              if (tag in data.status_map) {
-                return { ...p, is_on_website: Boolean(data.status_map[tag]) };
-              }
-              return p;
-            })
-          );
-        }
-        toast.success(`Verified diamonds with website server!`, { id: toastId });
-      } else {
-        toast.error(data.error || 'Website verification failed', { id: toastId });
-      }
-    } catch (err: any) {
-      toast.error(`Verification error: ${err.message || 'Could not connect to website server'}`, { id: toastId });
-    } finally {
-      setIsVerifyingWebsite(false);
-    }
-  };
-
-  const activeFiltersCount = [filterItem, filterShape, filterCert, filterPurity, filterChecked, filterWebsite].filter(
+  const activeFiltersCount = [filterItem, filterShape, filterCert, filterPurity, filterChecked].filter(
     Boolean
   ).length;
 
@@ -623,43 +487,12 @@ export default function DiamondProducts() {
       <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full">
         {/* Quick action buttons */}
         <div className="flex items-center gap-2 shrink-0">
-          {selectedIds.length > 0 ? (
-            <div className="flex items-center gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl shadow-md border border-slate-700">
-              <span className="text-xs font-bold text-amber-400 font-mono">{selectedIds.length} Selected</span>
-              <button
-                type="button"
-                onClick={() => handleBulkWebsiteAction('push')}
-                disabled={isBulkWebsiteLoading}
-                className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1 px-3 text-xs rounded-lg transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer disabled:opacity-50"
-                title="Push selected diamond products to website"
-              >
-                <Globe className="w-3.5 h-3.5" /> Push to Web
-              </button>
-              <button
-                type="button"
-                onClick={() => handleBulkWebsiteAction('remove')}
-                disabled={isBulkWebsiteLoading}
-                className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold py-1 px-3 text-xs rounded-lg transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer disabled:opacity-50"
-                title="Remove selected diamond products from website"
-              >
-                <Trash2 className="w-3.5 h-3.5" /> Remove from Web
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedIds([])}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" /> Cancel
-              </button>
-            </div>
-          ) : (
-            <Link
-              href="/diamond/new"
-              className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-1.5 px-3.5 text-xs rounded-lg transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer h-[36px]"
-            >
-              <Plus className="w-3.5 h-3.5 text-slate-950" /> Add Diamond
-            </Link>
-          )}
+          <Link
+            href="/diamond/new"
+            className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-1.5 px-3.5 text-xs rounded-lg transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer h-[36px]"
+          >
+            <Plus className="w-3.5 h-3.5 text-slate-950" /> Add Diamond
+          </Link>
         </div>
 
         {/* Search Input Bar */}
@@ -824,20 +657,6 @@ export default function DiamondProducts() {
                 <option value="false">Unchecked</option>
               </select>
             </div>
-
-            {/* Website Status Filter */}
-            <div>
-              <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Website Status</label>
-              <select
-                value={filterWebsite}
-                onChange={e => setFilterWebsite(e.target.value)}
-                className="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5 font-medium outline-none"
-              >
-                <option value="">All</option>
-                <option value="true">Live on Website (Y)</option>
-                <option value="false">Not on Website (N)</option>
-              </select>
-            </div>
           </div>
         </div>
       )}
@@ -911,9 +730,6 @@ export default function DiamondProducts() {
 
                   {/* 9. Diamond Stone Weight */}
                   <th className="px-2 py-2.5 whitespace-nowrap text-right align-middle min-w-[110px]">Diamond Wt</th>
-
-                  {/* 10. Website */}
-                  <th className="px-2 py-2.5 whitespace-nowrap text-center align-middle min-w-[75px]">Website</th>
 
                   {/* 11. Image */}
                   <th className="px-2 py-2.5 whitespace-nowrap text-center align-middle min-w-[60px]">Image</th>
@@ -1131,25 +947,6 @@ export default function DiamondProducts() {
                           </div>
                         ) : (
                           <span className="text-slate-400 font-mono text-xs">—</span>
-                        )}
-                      </td>
-
-                      {/* 10. Website Status (Clean Badge, No Push Button) */}
-                      <td className="px-2 py-2 whitespace-nowrap text-center align-middle min-w-[60px]">
-                        {prod.is_on_website ? (
-                          <span
-                            className="inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-bold font-mono bg-emerald-50 text-emerald-700 border border-emerald-300 shadow-2xs"
-                            title="Live on Website: Yes (Y)"
-                          >
-                            Y
-                          </span>
-                        ) : (
-                          <span
-                            className="inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-bold font-mono bg-slate-100 text-slate-400 border border-slate-200"
-                            title="Not on Website: No (N)"
-                          >
-                            N
-                          </span>
                         )}
                       </td>
 

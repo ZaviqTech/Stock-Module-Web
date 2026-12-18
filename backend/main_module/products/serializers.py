@@ -622,7 +622,7 @@ class ProductListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            'id', 'title', 'sku', 'tag', 'item', 'vendor_code', 'is_on_website', 'is_on_database',
+            'id', 'title', 'sku', 'tag', 'item', 'vendor_code', 'is_on_database',
             'quantity', 'slug', 'addon_price', 'gross_weight', 'weight',
             'primary_image_url', 'images', 'image_metadata', 'image_status', 'category', 'category_name',
             'metal_type', 'purity', 'is_active',

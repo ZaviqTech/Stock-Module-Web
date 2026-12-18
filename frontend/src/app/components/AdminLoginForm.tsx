@@ -124,9 +124,20 @@ export default function AdminLoginForm() {
         </div>
 
         {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-start gap-2">
-            <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-            <span>{error}</span>
+          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 space-y-2">
+            <div className="flex items-start gap-2">
+              <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+            {/not enabled|access/i.test(error) && (
+              <a
+                href={AUTH_URL}
+                className="inline-flex items-center gap-1 font-bold text-[#2563eb] hover:underline"
+              >
+                <span>Go to ZavIQ Products</span>
+                <ArrowRight className="w-3 h-3" />
+              </a>
+            )}
           </div>
         )}
 

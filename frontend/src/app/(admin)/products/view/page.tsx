@@ -455,16 +455,6 @@ function ProductDetailContent() {
             <span className="text-xs font-bold font-mono text-slate-700 block">{stoneWeight > 0 ? `${stoneWeight.toFixed(3)}g` : '0.000g'}</span>
           </div>
 
-          {/* 7. Website (Y/N) */}
-          <div className="p-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Website</span>
-            <span className={`inline-block px-2 py-0.5 rounded text-[11px] font-black font-mono ${
-              product.is_on_website ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'
-            }`}>
-              {product.is_on_website ? 'Y' : 'N'}
-            </span>
-          </div>
-
           {/* 8. Images (Y/N) */}
           <div className="p-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Images</span>

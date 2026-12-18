@@ -320,11 +320,6 @@ export default function ProductDetailView({
               <span className={`w-1.5 h-1.5 rounded-full ${stockQty > 0 ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
               {stockQty > 0 ? `In Stock (${stockQty} pcs)` : 'Out of Stock'}
             </span>
-
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
-              <Globe className="w-3 h-3 text-slate-400" />
-              {product.is_on_website ? 'Published Online' : 'Stock Only'}
-            </span>
           </div>
         </div>
 

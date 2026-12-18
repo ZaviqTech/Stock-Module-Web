@@ -264,7 +264,3 @@ METALS_WEBHOOK_SECRET = os.environ.get("METALS_WEBHOOK_SECRET", "")
 # UPLOAD SIZE LIMITS (50MB)
 DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800
 FILE_UPLOAD_MAX_MEMORY_SIZE = 52428800
-
-
-# WEBSITE / STOREFRONT SYNC (Connecting to website backend)
-WEBSITE_API_URL = os.environ.get("WEBSITE_API_URL", "https://backend.szaveri.com/api/products/sync-from-stock/")

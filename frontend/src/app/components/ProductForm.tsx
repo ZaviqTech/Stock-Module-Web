@@ -366,22 +366,12 @@ export default function ProductForm({
   productId,
   onSuccess,
   onCancel,
-  initialTab = 'add_product',
-  batchProductIds,
-  currentBatchPos = 0,
-  onBatchNext,
-  onBatchPrev,
   isViewOnly = false,
   onEditExisting,
 }: {
   productId?: string;
   onSuccess?: () => void;
   onCancel?: () => void;
-  initialTab?: 'add_product' | 'push_website';
-  batchProductIds?: number[];
-  currentBatchPos?: number;
-  onBatchNext?: (nextPos: number) => void;
-  onBatchPrev?: (prevPos: number) => void;
   isViewOnly?: boolean;
     onEditExisting?: (id: number | string) => void;
 }) {
@@ -398,15 +388,6 @@ export default function ProductForm({
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Tab & Push to Website Toggle State
-  const [activeFormTab, setActiveFormTab] = useState<'add_product' | 'push_website'>(initialTab || 'add_product');
-  const [isPushingWebsite, setIsPushingWebsite] = useState(false);
-
-  const [isOnWebsite, setIsOnWebsite] = useState(false);
-  const [isRemovingFromWebsite, setIsRemovingFromWebsite] = useState(false);
-  const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = useState(false);
-  const [isConfirmUpdateOpen, setIsConfirmUpdateOpen] = useState(false);
 
   const [collections, setCollections] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
@@ -943,64 +924,6 @@ export default function ProductForm({
     toast.success('Checked status reverted');
   };
 
-  const handleRemoveFromWebsite = () => {
-    if (!productId) {
-      setIsOnWebsite(false);
-      toast.success('Website push cancelled');
-      return;
-    }
-    setIsConfirmRemoveOpen(true);
-  };
-
-  const executeRemoveFromWebsite = async () => {
-    setIsConfirmRemoveOpen(false);
-    setIsRemovingFromWebsite(true);
-    const toastId = toast.loading('Removing product from website...');
-    try {
-      const res = await adminFetch(`${API_BASE_URL}/products/${productId}/remove-website/`, {
-        method: 'POST',
-        credentials: 'include',
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setIsOnWebsite(false);
-        useAdminDataStore.getState().updateProductInStore({
-          id: Number(productId),
-          is_on_website: false,
-        });
-        toast.success(data.message || 'Product removed from website successfully!', { id: toastId });
-      } else {
-        toast.error(data.error || data.message || 'Failed to remove from website', { id: toastId });
-      }
-    } catch (err: any) {
-      toast.error(`Error: ${err.message || 'Network request failed'}`, { id: toastId });
-    } finally {
-      setIsRemovingFromWebsite(false);
-    }
-  };
-
-  const executeDirectSyncWebsite = async () => {
-    setIsConfirmUpdateOpen(false);
-    try {
-      setIsPushingWebsite(true);
-      const toastId = toast.loading('Syncing latest product data to website...');
-      const res = await adminFetch(`${API_BASE_URL}/products/${productId}/push-website/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        toast.success(data.message || 'Website data updated successfully!', { id: toastId });
-      } else {
-        toast.error(data.error || 'Failed to update website', { id: toastId });
-      }
-    } catch (e: any) {
-      toast.error(e?.message || 'Error updating website');
-    } finally {
-      setIsPushingWebsite(false);
-    }
-  };
-
   // Component management handlers
   const addComponent = (type: string = 'other', defaultName?: string) => {
     const config = COMPONENT_CONFIGS[type] || COMPONENT_CONFIGS.other;
@@ -1237,7 +1160,6 @@ export default function ProductForm({
             setTitle(prod.title || '');
             setItem(prod.item || '');
             setVendorCode(prod.vendor_code || '');
-            setIsOnWebsite(Boolean(prod.is_on_website));
             setSelectedCategory(prod.category ? (typeof prod.category === 'object' ? prod.category.id.toString() : prod.category.toString()) : '');
 
             setIsChecked(Boolean(prod.is_checked));
@@ -1402,7 +1324,6 @@ export default function ProductForm({
           setTitle('');
           setItem('');
           setVendorCode('');
-          setIsOnWebsite(false);
 
           setIsChecked(false);
           setCheckedAt(null);
@@ -1472,7 +1393,7 @@ export default function ProductForm({
     setAdditionalInfo(newInfo);
   };
 
-  const handleSubmitProduct = async (e?: React.FormEvent, andPushWebsite: boolean = false) => {
+  const handleSubmitProduct = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
 
     if (!canEdit) {
@@ -1582,9 +1503,6 @@ export default function ProductForm({
     }
     
     setIsSubmitting(true);
-    if (andPushWebsite) {
-      setIsPushingWebsite(true);
-    }
     if (productId) {
       useAdminDataStore.getState().setUpdatingProduct(true, `Updating Product #${productId}...`);
     } else {
@@ -1619,12 +1537,6 @@ export default function ProductForm({
       formData.append('availability_in_stock', stockQty.toString());
       formData.append('quantity', stockQty.toString());
       formData.append('availability_status', computedAvailabilityStatus);
-      
-      const shouldPushWebsite = andPushWebsite || (Boolean(productId) && isOnWebsite);
-      formData.append('is_on_website', shouldPushWebsite ? 'true' : 'false');
-      if (andPushWebsite) {
-        formData.append('push_website_now', 'true');
-      }
       formData.append('is_on_database', 'true');
 
       formData.append('is_checked', isChecked ? 'true' : 'false');
@@ -1757,19 +1669,7 @@ export default function ProductForm({
       const data = _resData.success !== undefined ? _resData.data : _resData;
       
       if (res.ok) {
-        const savedId = productId || data?.id;
-        if (andPushWebsite && savedId) {
-          try {
-            await adminFetch(`${API_BASE_URL}/products/${savedId}/push-website/`, {
-              method: 'POST',
-            });
-            setIsOnWebsite(true);
-            useAdminDataStore.getState().updateProductInStore({ id: savedId, is_on_website: true });
-          } catch (pushErr) {
-            console.error('Failed to sync to website:', pushErr);
-          }
-        }
-        toast.success(andPushWebsite ? (isOnWebsite ? 'Product updated and synced to website!' : 'Product saved and pushed to website!') : (productId ? 'Product updated successfully' : 'Product created successfully'));
+        toast.success(productId ? 'Product updated successfully' : 'Product created successfully');
         if (!productId) {
           localStorage.removeItem('bullionkart_product_draft_v3');
         }
@@ -1778,17 +1678,6 @@ export default function ProductForm({
             useAdminDataStore.getState().updateProductInStore(data);
           } else {
             useAdminDataStore.getState().addProductToStore(data);
-          }
-        }
-        if (batchProductIds && batchProductIds.length > 0) {
-          if (onBatchNext && currentBatchPos < batchProductIds.length - 1) {
-            toast.success(`Item ${currentBatchPos + 1} pushed to website! Loading next item...`);
-            onBatchNext(currentBatchPos + 1);
-            return;
-          } else {
-            toast.success(`All ${batchProductIds.length} batch items pushed to website!`);
-            if (onSuccess) onSuccess();
-            return;
           }
         }
         if (onSuccess) {
@@ -1805,7 +1694,6 @@ export default function ProductForm({
       toast.error(error?.message || 'Failed to save product');
     } finally {
       setIsSubmitting(false);
-      setIsPushingWebsite(false);
       useAdminDataStore.getState().setSavingProduct(false);
       useAdminDataStore.getState().setUpdatingProduct(false);
     }
@@ -1826,47 +1714,9 @@ export default function ProductForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={(e) => handleSubmitProduct(e, false)} className="text-sm w-full space-y-4 pb-24">
+    <form ref={formRef} onSubmit={(e) => handleSubmitProduct(e)} className="text-sm w-full space-y-4 pb-24">
       
       {/* ── MASS UPLOAD BATCH NAVIGATION TOOLBAR ───────────────────────────── */}
-      {/* ── BATCH PUSH TO WEBSITE PROGRESS BAR ───────────────────────────── */}
-      {batchProductIds && batchProductIds.length > 0 && (
-        <div className="bg-slate-900 text-white px-5 py-3 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-4 shadow-xl animate-in fade-in">
-          <div className="flex items-center gap-3">
-            <span className="w-2.5 h-5 bg-amber-500 rounded-sm inline-block"></span>
-            <span className="text-xs font-mono bg-slate-800 text-amber-400 px-2.5 py-1 rounded-md border border-slate-700 font-bold flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5" /> Website Push Batch
-            </span>
-            <span className="text-xs font-bold text-white">
-              Item {currentBatchPos + 1} of {batchProductIds.length}
-            </span>
-            {tag && (
-              <span className="text-xs text-amber-300 font-mono bg-amber-500/10 px-2.5 py-0.5 rounded-md border border-amber-500/30">
-                TAG: {tag}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onBatchPrev && onBatchPrev(currentBatchPos - 1)}
-              disabled={currentBatchPos <= 0}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-700 active:scale-95"
-            >
-              <ChevronLeft className="w-4 h-4 text-amber-400" /> Prev
-            </button>
-            <button
-              type="button"
-              onClick={() => onBatchNext && onBatchNext(currentBatchPos + 1)}
-              disabled={currentBatchPos >= batchProductIds.length - 1}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-700 active:scale-95"
-            >
-              Skip / Next <ChevronRight className="w-4 h-4 text-amber-400" />
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* ── TOP HEADER BAR: TITLE + SWITCHER BUTTONS + CANCEL IN ONE ROW ───── */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
@@ -2330,8 +2180,8 @@ export default function ProductForm({
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={(e) => handleSubmitProduct(e, false)}
-                disabled={isSubmitting || isRemovingFromWebsite || isPushingWebsite}
+                onClick={(e) => handleSubmitProduct(e)}
+                disabled={isSubmitting}
                 className="px-5 py-2.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 disabled:opacity-50 flex items-center justify-center min-w-[125px] cursor-pointer"
               >
                 {isSubmitting ? (
@@ -2380,32 +2230,6 @@ export default function ProductForm({
         </div>
       )}
 
-
-      {/* CONFIRM REMOVE FROM WEBSITE MODAL */}
-      <ConfirmModal
-        isOpen={isConfirmRemoveOpen}
-        onClose={() => setIsConfirmRemoveOpen(false)}
-        onConfirm={executeRemoveFromWebsite}
-        title="Remove Product from Website?"
-        message={`Are you sure you want to remove "${title || item || (tag ? `Tag: ${tag}` : `Product #${productId}`)}" from the website? It will be unpublished and hidden from the customer storefront and mobile app immediately.`}
-        confirmText="Remove from Website"
-        cancelText="Cancel"
-        isDestructive={true}
-        isLoading={isRemovingFromWebsite}
-      />
-
-      {/* CONFIRM UPDATE ON WEBSITE MODAL */}
-      <ConfirmModal
-        isOpen={isConfirmUpdateOpen}
-        onClose={() => setIsConfirmUpdateOpen(false)}
-        onConfirm={executeDirectSyncWebsite}
-        title="Update Product on Website?"
-        message={`Are you sure you want to update "${title || item || (tag ? `Tag: ${tag}` : `Product #${productId}`)}" on the website? All specifications, purities, weights, and photos will be refreshed immediately on the live storefront.`}
-        confirmText="Update Website"
-        cancelText="Cancel"
-        isDestructive={false}
-        isLoading={isPushingWebsite}
-      />
 
     </form>
   );

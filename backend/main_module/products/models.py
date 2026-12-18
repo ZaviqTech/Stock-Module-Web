@@ -65,7 +65,6 @@ class Product(models.Model):
     metal_type = EncryptedCharField(deterministic=True, max_length=15, choices=METAL_TYPE_CHOICES, default='gold')
     short_description = EncryptedTextField(blank=True, null=True)
     description = EncryptedTextField(blank=True, default='')
-    is_on_website = EncryptedBooleanField(default=False, db_index=True, help_text="Whether product is pushed to website")
     is_on_database = EncryptedBooleanField(default=True, db_index=True, help_text="Whether product is in stock database")
     addon_price = EncryptedDecimalField(max_digits=12, decimal_places=2, default=0.00)
     availability_status = EncryptedCharField(deterministic=True, max_length=20, choices=AVAILABILITY_CHOICES, default='in_stock')
@@ -440,7 +439,6 @@ class DiamondProduct(models.Model):
     size = EncryptedCharField(max_length=50, blank=True, null=True, help_text="Size e.g. 14, 2.4, etc.")
     is_checked = EncryptedBooleanField(default=False, db_index=True, help_text="Checked in stock")
     checked_at = EncryptedDateTimeField(null=True, blank=True, help_text="When physically checked")
-    is_on_website = EncryptedBooleanField(default=False, db_index=True, help_text="Pushed to website")
     is_active = EncryptedBooleanField(default=True, db_index=True)
     IMAGE_STATUS_CHOICES = (
         ('not_taken', 'Not Taken'),

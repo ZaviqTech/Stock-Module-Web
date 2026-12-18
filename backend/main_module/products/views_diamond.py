@@ -97,7 +97,7 @@ class DiamondProductSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'title', 'tag', 'vendor_code', 'quantity', 'collections', 'collections_data',
             'item', 'metal_type', 'purity', 'gross_weight', 'weight', 'addon_price',
-            'certificate', 'size', 'is_checked', 'checked_at', 'is_on_website', 'is_active',
+            'certificate', 'size', 'is_checked', 'checked_at', 'is_active',
             'images', 'primary_image_url', 'image_status', 'image_metadata',
             'short_description', 'description', 'components', 'stones', 'diamonds',
             'billed_records', 'created_at', 'updated_at'
@@ -335,7 +335,7 @@ class DiamondProductListSerializer(DiamondProductSerializer):
         fields = [
             'id', 'title', 'tag', 'vendor_code', 'quantity', 'collections', 'collections_data',
             'item', 'metal_type', 'purity', 'gross_weight', 'weight', 'addon_price',
-            'certificate', 'size', 'is_checked', 'checked_at', 'is_on_website', 'is_active',
+            'certificate', 'size', 'is_checked', 'checked_at', 'is_active',
             'image_status', 'components', 'stones', 'diamonds',
             'billed_records', 'created_at', 'updated_at'
         ]
@@ -430,13 +430,6 @@ class DiamondProductViewSet(viewsets.ModelViewSet):
                 qs = qs.filter(is_checked=True)
             elif is_checked.lower() in ('false', '0'):
                 qs = qs.filter(is_checked=False)
-
-        is_on_website = params.get('is_on_website')
-        if is_on_website is not None and is_on_website != '':
-            if is_on_website.lower() in ('true', '1'):
-                qs = qs.filter(is_on_website=True)
-            elif is_on_website.lower() in ('false', '0'):
-                qs = qs.filter(is_on_website=False)
 
         return qs.order_by('id')
 
@@ -643,43 +636,6 @@ class DiamondProductViewSet(viewsets.ModelViewSet):
             'is_checked': instance.is_checked,
             'checked_at': instance.checked_at.isoformat() if instance.checked_at else None
         })
-
-    @action(detail=True, methods=['post'], url_path='push-website')
-    def push_website(self, request, pk=None):
-        instance = self.get_object()
-        from .website_sync import push_products_to_website
-        result = push_products_to_website(instance, request=request, update_db=True)
-        return Response(result)
-
-    @action(detail=True, methods=['post'], url_path='remove-website')
-    def remove_website(self, request, pk=None):
-        instance = self.get_object()
-        from .website_sync import remove_products_from_website
-        result = remove_products_from_website(instance, request=request, update_db=True)
-        return Response(result)
-
-    @action(detail=False, methods=['post'], url_path='bulk-push-website')
-    def bulk_push_website(self, request):
-        ids = request.data.get('product_ids', [])
-        is_on_web = bool(request.data.get('is_on_website', True))
-        if not ids:
-            return Response({'error': 'No product IDs provided'}, status=status.HTTP_400_BAD_REQUEST)
-        from .website_sync import push_products_to_website, remove_products_from_website
-        prods = list(DiamondProduct.objects.filter(id__in=ids))
-        if is_on_web:
-            result = push_products_to_website(prods, request=request, update_db=True)
-        else:
-            result = remove_products_from_website(prods, request=request, update_db=True)
-        return Response(result)
-
-    @action(detail=False, methods=['post'], url_path='verify-website-existence')
-    def verify_website_existence(self, request):
-        ids = request.data.get('ids') or request.data.get('product_ids') or []
-        tags = request.data.get('tags') or []
-        from .website_sync import verify_products_existence_on_website
-        items = ids if ids else (tags if tags else DiamondProduct.objects.filter(is_active=True))
-        result = verify_products_existence_on_website(items, request=request, update_db=True)
-        return Response(result)
 
     @action(detail=False, methods=['get'], url_path='filter-options')
     def filter_options(self, request):

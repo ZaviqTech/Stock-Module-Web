@@ -159,13 +159,6 @@ export default function DiamondProductForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingProduct, setIsLoadingProduct] = useState(Boolean(productId && !initialData));
 
-  // Tab & Push to Website Toggle State
-  const [activeFormTab, setActiveFormTab] = useState<'add_product' | 'push_website'>('add_product');
-  const [isOnWebsite, setIsOnWebsite] = useState(false);
-  const [isPushingWebsite, setIsPushingWebsite] = useState(false);
-  const [isRemovingFromWebsite, setIsRemovingFromWebsite] = useState(false);
-  const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = useState(false);
-
   // Product Level Info
   const [tag, setTag] = useState('');
   const [tagError, setTagError] = useState('');
@@ -452,7 +445,6 @@ export default function DiamondProductForm({
     setTitle(prod.title || '');
     setIsChecked(Boolean(prod.is_checked));
     setCheckedAt(prod.checked_at || null);
-    setIsOnWebsite(Boolean(prod.is_on_website));
     setSku(prod.sku || '');
     setSlug(prod.slug || '');
     setShortDescription(prod.short_description || '');
@@ -995,53 +987,6 @@ export default function DiamondProductForm({
     });
   };
 
-  // Website Push & Remove Handlers
-  const executePushToWebsite = async (id: number | string) => {
-    setIsPushingWebsite(true);
-    try {
-      const res = await adminFetch(`${API_BASE_URL}/diamond-products/${id}/push-website/`, {
-        method: 'POST'
-      });
-      const result = await res.json();
-      if (result.success || res.ok) {
-        toast.success(result.message || 'Diamond published to website storefront!');
-        setIsOnWebsite(true);
-      } else {
-        toast.error(result.message || result.error || 'Failed to push to website');
-      }
-    } catch (err: any) {
-      toast.error(`Error syncing to website: ${err.message}`);
-    } finally {
-      setIsPushingWebsite(false);
-    }
-  };
-
-  const executeRemoveFromWebsite = async () => {
-    if (!productId) {
-      setIsOnWebsite(false);
-      setIsConfirmRemoveOpen(false);
-      return;
-    }
-    setIsRemovingFromWebsite(true);
-    try {
-      const res = await adminFetch(`${API_BASE_URL}/diamond-products/${productId}/remove-website/`, {
-        method: 'POST'
-      });
-      const result = await res.json();
-      if (result.success || res.ok) {
-        toast.success(result.message || 'Diamond unpublished from website');
-        setIsOnWebsite(false);
-      } else {
-        toast.error(result.message || result.error || 'Failed to remove from website');
-      }
-    } catch (err: any) {
-      toast.error(`Error removing from website: ${err.message}`);
-    } finally {
-      setIsRemovingFromWebsite(false);
-      setIsConfirmRemoveOpen(false);
-    }
-  };
-
   // Piece Tag Change Handler with D- prefix
   const handlePieceTagChange = (compIdx: number, rawVal: string) => {
     if (!rawVal || !rawVal.trim()) {
@@ -1178,7 +1123,7 @@ export default function DiamondProductForm({
   };
 
   // Form Submit Handler
-  const handleSubmit = async (e?: React.FormEvent, andPushWebsite: boolean = false) => {
+  const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
 
     if (hasBothTags) {
@@ -1310,7 +1255,6 @@ export default function DiamondProductForm({
         collections: selectedCollections,
         is_checked: isChecked,
         checked_at: isChecked ? (checkedAt || new Date().toISOString()) : null,
-        is_on_website: andPushWebsite ? true : isOnWebsite,
         sku: sku.trim() || null,
         slug: slug.trim() || null,
         short_description: shortDescription.trim() || null,
@@ -1393,10 +1337,6 @@ export default function DiamondProductForm({
 
       toast.success(productId ? 'Diamond updated successfully!' : 'Diamond saved successfully!');
 
-      if (andPushWebsite && savedId) {
-        await executePushToWebsite(savedId);
-      }
-
       router.push('/diamond');
       router.refresh();
     } catch (err: any) {
@@ -1425,7 +1365,7 @@ export default function DiamondProductForm({
   };
 
   return (
-    <form onSubmit={e => handleSubmit(e, false)} className="w-full space-y-4 pb-20">
+    <form onSubmit={e => handleSubmit(e)} className="w-full space-y-4 pb-20">
       {/* ── TOP HEADER BAR: TITLE + SWITCHER BUTTONS + CANCEL IN ONE ROW ───── */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
         <div className="flex items-center gap-3 sm:gap-4">
@@ -1461,8 +1401,8 @@ export default function DiamondProductForm({
           {!viewMode && (
             <button
               type="button"
-              onClick={() => handleSubmit(undefined, false)}
-              disabled={isSubmitting || isRemovingFromWebsite}
+              onClick={() => handleSubmit(undefined)}
+              disabled={isSubmitting}
               className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl shadow-xs transition-all active:scale-95 disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
             >
               <Save className="w-4 h-4" />
@@ -2743,8 +2683,8 @@ export default function DiamondProductForm({
           {!viewMode && (
             <button
               type="button"
-              onClick={e => handleSubmit(e, false)}
-              disabled={isSubmitting || isRemovingFromWebsite}
+              onClick={e => handleSubmit(e)}
+              disabled={isSubmitting}
               className="px-5 py-2.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 disabled:opacity-50 flex items-center justify-center min-w-[125px] cursor-pointer"
             >
               {isSubmitting ? (
@@ -2780,19 +2720,6 @@ export default function DiamondProductForm({
           </div>
         </div>
       )}
-
-      {/* ── CONFIRM REMOVE FROM WEBSITE MODAL ── */}
-      <ConfirmModal
-        isOpen={isConfirmRemoveOpen}
-        onClose={() => setIsConfirmRemoveOpen(false)}
-        onConfirm={executeRemoveFromWebsite}
-        title="Remove Diamond from Website?"
-        message={`Are you sure you want to remove "${title || (tag ? `Tag: ${tag}` : `Diamond #${productId}`)}" from the website? It will be unpublished and hidden from the customer storefront immediately.`}
-        confirmText="Remove from Website"
-        cancelText="Cancel"
-        isDestructive={true}
-        isLoading={isRemovingFromWebsite}
-      />
 
       {/* ── SUGGESTED STONE NAMES DATALIST ── */}
       <datalist id="diamond-stone-names-list">

@@ -276,14 +276,13 @@ class ProductFilter(drf_filters.FilterSet):
     huid = drf_filters.CharFilter(method='filter_huid')
 
     is_checked = django_filters.BooleanFilter()
-    is_on_website = django_filters.BooleanFilter()
 
     class Meta:
         model = Product
         fields = [
             'category', 'collections', 'brands', 'brand', 'metal_type', 'is_active',
             'availability_status', 'weight', 'image_status',
-            'tag', 'min_weight', 'max_weight', 'purity', 'stone', 'huid', 'is_checked', 'is_on_website'
+            'tag', 'min_weight', 'max_weight', 'purity', 'stone', 'huid', 'is_checked'
         ]
 
     def filter_tag(self, queryset, name, value):
@@ -486,13 +485,6 @@ class ProductViewSet(viewsets.ModelViewSet):
             elif is_checked_param.lower() in ('false', '0'):
                 qs = qs.filter(is_checked=False)
 
-        is_website_param = self.request.query_params.get('is_on_website') or self.request.query_params.get('is_pushed_to_website') or self.request.query_params.get('website')
-        if is_website_param is not None and is_website_param != '':
-            if is_website_param.lower() in ('true', '1', 'pushed', 'yes'):
-                qs = qs.filter(is_on_website=True)
-            elif is_website_param.lower() in ('false', '0', 'not_pushed', 'no'):
-                qs = qs.filter(is_on_website=False)
-
         item_param = self.request.query_params.get('item') or self.request.query_params.get('type')
         if item_param:
             import re
@@ -652,18 +644,13 @@ class ProductViewSet(viewsets.ModelViewSet):
         if status_val != 'in_stock':
             data['availability_in_stock'] = 0
 
-        for bool_field in ['is_on_website', 'is_on_database', 'is_active', 'is_checked']:
+        for bool_field in ['is_on_database', 'is_active', 'is_checked']:
             if bool_field in data:
                 val = data[bool_field]
                 if isinstance(val, str):
                     data[bool_field] = val.lower() in ('true', '1', 'yes')
                 elif val is not None:
                     data[bool_field] = bool(val)
-
-        # Brand new products being created must stay offline (is_on_website=False)
-        # unless push_website_now is explicitly set to True
-        if instance is None and str(request.data.get('push_website_now', '')).lower() not in ('true', '1', 'yes'):
-            data['is_on_website'] = False
 
         from django.utils import timezone
         if 'is_checked' in data:
@@ -739,22 +726,6 @@ class ProductViewSet(viewsets.ModelViewSet):
                     prod_instance.refresh_from_db()
                 except Exception:
                     pass
-            was_on_website = getattr(instance, 'is_on_website', False)
-            push_requested = str(request.data.get('push_website_now', '')).lower() in ('true', '1', 'yes')
-            # Only auto-sync update if product was ALREADY on the website before this update,
-            # or if explicitly requested with push_website_now=True.
-            # Offline/draft products will NEVER be auto-pushed to website during a normal save.
-            if (was_on_website or push_requested) and prod_instance and getattr(prod_instance, 'is_on_website', False):
-                import threading
-                from .website_sync import push_products_to_website
-                prod_id = prod_instance.id
-                def _bg_push_update(pid):
-                    try:
-                        push_products_to_website(pid, update_db=False)
-                    except Exception as ex:
-                        logger.warning(f"Auto-push to website failed during update: {ex}")
-                threading.Thread(target=_bg_push_update, args=(prod_id,), daemon=True).start()
-
             increment_product_cache_version()
             return Response(serializer.data)
         except Exception as e:
@@ -781,51 +752,6 @@ class ProductViewSet(viewsets.ModelViewSet):
 
         increment_product_cache_version()
         return super().destroy(request, *args, **kwargs)
-
-    @action(detail=False, methods=['post'], url_path='bulk-push-website')
-    def bulk_push_website(self, request):
-        ids = request.data.get('ids') or request.data.get('product_ids') or []
-        status_flag = request.data.get('is_on_website', True)
-        if isinstance(status_flag, str):
-            status_flag = status_flag.lower() in ('true', '1', 'yes')
-
-        from .website_sync import push_products_to_website, remove_products_from_website
-        if status_flag:
-            result = push_products_to_website(ids, request=request, update_db=True)
-            return Response(result)
-        else:
-            result = remove_products_from_website(ids, request=request, update_db=True)
-            return Response(result)
-
-    @action(detail=True, methods=['post'], url_path='push-website')
-    def push_website(self, request, pk=None):
-        instance = self.get_object()
-        from .website_sync import push_products_to_website
-        result = push_products_to_website(instance, request=request, update_db=True)
-        return Response(result)
-
-    @action(detail=True, methods=['post'], url_path='remove-website')
-    def remove_website(self, request, pk=None):
-        instance = self.get_object()
-        from .website_sync import remove_products_from_website
-        result = remove_products_from_website(instance, request=request, update_db=True)
-        return Response(result)
-
-    @action(detail=False, methods=['post'], url_path='verify-website-existence')
-    def verify_website_existence(self, request):
-        ids = request.data.get('ids') or request.data.get('product_ids') or []
-        tags = request.data.get('tags') or []
-        from .website_sync import verify_products_existence_on_website
-        items = ids if ids else (tags if tags else Product.objects.filter(is_active=True))
-        result = verify_products_existence_on_website(items, request=request, update_db=True)
-        return Response(result)
-
-    @action(detail=True, methods=['get', 'post'], url_path='verify-website')
-    def verify_website(self, request, pk=None):
-        instance = self.get_object()
-        from .website_sync import verify_products_existence_on_website
-        result = verify_products_existence_on_website(instance, request=request, update_db=True)
-        return Response(result)
 
     @action(detail=True, methods=['post', 'patch'], url_path='toggle-checked')
     def toggle_checked(self, request, pk=None):

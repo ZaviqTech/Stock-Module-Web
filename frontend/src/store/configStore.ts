@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 
 // Target endpoints
-export const TUNNEL_URL = 'https://homestockmodule.bullionkart.com/api';
-export const LOCAL_URL = 'http://127.0.0.1:1947/api';
+export const ENV_API_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || '').trim().replace(/\/+$/, '');
+export const TUNNEL_URL = ENV_API_URL || 'https://homestockmodule.bullionkart.com/api';
+export const LOCAL_URL = ENV_API_URL || 'http://127.0.0.1:1947/api';
 
 /**
  * ------------------------------------------------------------------
