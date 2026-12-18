@@ -1,4 +1,3 @@
-from django.contrib import admin
 from django.urls import path, include
 from django.http import HttpResponse, JsonResponse
 from main_module.products.views import LiveRatesProxyView, PriceSettingsView
@@ -63,7 +62,6 @@ urlpatterns = [
     path('api/ping/', ping_view, name='ping'),
     path('api/version/', version_view, name='version'),
     path('api/get-uuid/', get_uuid_view, name='get_uuid'),
-    path('admin/', admin.site.urls),
 
     # Main Jewelry Stock Module APIs
     path('api/products/', include('main_module.products.urls')),

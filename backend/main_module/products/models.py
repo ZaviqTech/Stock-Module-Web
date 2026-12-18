@@ -368,16 +368,6 @@ def ensure_default_owner():
     return None
 
 
-class ProductVisualEmbedding(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='visual_embeddings')
-    image_url = EncryptedCharField(max_length=500)
-    embedding = EncryptedJSONField(help_text="Vector embedding list of floats")
-    created_at = EncryptedDateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"Embedding for Product #{self.product_id} ({self.image_url[:30]})"
-
-
 class BilledItem(models.Model):
     product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True, related_name='billed_records')
     diamond_product = models.ForeignKey('DiamondProduct', on_delete=models.SET_NULL, null=True, blank=True, related_name='billed_items')
