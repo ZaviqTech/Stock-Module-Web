@@ -240,7 +240,6 @@ class ProductStone(models.Model):
         return f"{self.stone_name} ({self.weight} cts) - ${self.price}"
 
 class SystemSettings(models.Model):
-    sales_active = EncryptedBooleanField(default=True)
     gold_custom_duty_pct = EncryptedDecimalField(max_digits=5, decimal_places=2, default=15.00)
     silver_custom_duty_pct = EncryptedDecimalField(max_digits=5, decimal_places=2, default=15.00)
     gold_buffer_pct = EncryptedDecimalField(max_digits=5, decimal_places=2, default=0.00)
@@ -262,7 +261,7 @@ class SystemSettings(models.Model):
             try:
                 cached, _ = cls.objects.get_or_create(id=1)
             except Exception:
-                cached = cls(id=1, sales_active=True, gst_pct=3.00, gold_custom_duty_pct=15.00, silver_custom_duty_pct=15.00)
+                cached = cls(id=1, gst_pct=3.00, gold_custom_duty_pct=15.00, silver_custom_duty_pct=15.00)
             cache.set('system_settings', cached, timeout=300)
         return cached
 
