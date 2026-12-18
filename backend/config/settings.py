@@ -179,13 +179,19 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # ── Database Configuration (Supabase Postgres via DATABASE_URL, SQLite fallback) ──
 _DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+_DB_SCHEMA = os.environ.get("DB_SCHEMA", "").strip()
 if _DATABASE_URL and "[YOUR-DATABASE-PASSWORD]" not in _DATABASE_URL:
+    _pg_cfg = dj_database_url.parse(
+        _DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=True,
+    )
+    if _DB_SCHEMA:
+        _pg_opts = dict(_pg_cfg.get('OPTIONS') or {})
+        _pg_opts['options'] = f'-c search_path={_DB_SCHEMA}'
+        _pg_cfg['OPTIONS'] = _pg_opts
     DATABASES = {
-        'default': dj_database_url.parse(
-            _DATABASE_URL,
-            conn_max_age=600,
-            ssl_require=True,
-        )
+        'default': _pg_cfg
     }
 else:
     try:
