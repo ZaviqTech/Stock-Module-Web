@@ -837,14 +837,6 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                       )}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={adminLogout}
-                    title="Sign Out"
-                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
-                  >
-                    <LogOut className="w-4 h-4" />
-                  </button>
                 </div>
                 <div className="mt-1 pt-1 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 font-mono px-1">
                   <span>App Version</span>
@@ -853,14 +845,6 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
               </>
             ) : (
               <div>
-                <button
-                  type="button"
-                  onClick={adminLogout}
-                  title={`Signed in as ${adminUser?.name || 'User'} (${adminUser?.role}) - Click to Sign Out`}
-                  className="w-full flex items-center justify-center p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
                 <div className="text-[9px] font-mono text-slate-400 text-center mt-0.5">
                   v{APP_VERSION}
                 </div>
@@ -954,17 +938,6 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                     {adminUser?.role === 'owner' ? 'Owner' : (adminUser?.permission === 'view_only' ? 'Staff • View Only' : 'Staff • Full Edit')}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    adminLogout();
-                  }}
-                  className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors font-medium active:scale-95"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Exit</span>
-                </button>
               </div>
             </div>
           </div>
