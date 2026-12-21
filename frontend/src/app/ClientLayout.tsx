@@ -966,17 +966,6 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         </div>
       )}
 
-      {/* Global Background Activity Indicator */}
-      {(isSavingProduct || isUpdatingProduct || operation.type === 'saving' || operation.type === 'updating') && (
-        <div className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-slate-900/95 text-white px-3.5 py-2.5 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-2.5 backdrop-blur-md animate-fadeIn">
-          <RefreshCw className="w-3.5 h-3.5 text-amber-400 animate-spin" />
-          <div className="text-xs">
-            <p className="font-bold text-white">{operation.message || 'Saving product...'}</p>
-            <p className="text-[9px] text-slate-400">Syncing with database</p>
-          </div>
-        </div>
-      )}
-
       {/* AI Visual Jewelry Search Modal */}
       <VisualSearchModal
         isOpen={isVisualSearchOpen}

@@ -26,7 +26,7 @@ function FileUploadBox({
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [currentInitialImages, setCurrentInitialImages] = useState<string[]>(initialImages);
   const [previews, setPreviews] = useState<string[]>(initialImages);
-  const [compressionSize, setCompressionSize] = useState<number>(0.5);
+  const compressionSize = 0.2; // Locked to 200 KB compression
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [processingStatus, setProcessingStatus] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -351,22 +351,6 @@ function FileUploadBox({
             <Camera className="w-3.5 h-3.5 text-slate-600" />
             <span>Camera</span>
           </button>
-        </div>
-        
-        <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-slate-600">
-            Target Size:
-          </label>
-          <select 
-            value={compressionSize}
-            onChange={(e) => setCompressionSize(Number(e.target.value))}
-            className="bg-white border border-slate-300 hover:border-slate-400 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none cursor-pointer transition-colors shadow-2xs"
-          >
-            <option value={0.3}>300 KB</option>
-            <option value={0.5}>500 KB (Recommended)</option>
-            <option value={1}>1 MB</option>
-            <option value={2}>2 MB</option>
-          </select>
         </div>
       </div>
 

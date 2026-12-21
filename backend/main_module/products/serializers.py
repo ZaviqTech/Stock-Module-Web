@@ -710,7 +710,12 @@ class AdminProductSerializer(serializers.ModelSerializer):
     sku = serializers.CharField(required=False, allow_blank=True, allow_null=True, default=None)
     slug = serializers.CharField(required=False, allow_blank=True, allow_null=True, default=None)
     primary_image_url = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    metal_type = serializers.CharField(max_length=15, required=False, default='gold', allow_blank=True, allow_null=True)
     description = serializers.CharField(required=False, allow_blank=True, default='')
+
+    def validate_metal_type(self, value):
+        val = str(value or 'gold').strip().lower()
+        return val if val in ('gold', 'silver', 'platinum') else 'gold'
     collections = serializers.PrimaryKeyRelatedField(many=True, queryset=Collection.objects.all(), required=False, allow_empty=True)
     brands = serializers.PrimaryKeyRelatedField(many=True, queryset=Brand.objects.all(), required=False, allow_empty=True)
     stones = ProductStoneSerializer(many=True, required=False)
@@ -967,7 +972,12 @@ class ProductSerializer(serializers.ModelSerializer):
     sku = serializers.CharField(required=False, allow_blank=True, allow_null=True, default=None)
     slug = serializers.CharField(required=False, allow_blank=True, allow_null=True, default=None)
     primary_image_url = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    metal_type = serializers.CharField(max_length=15, required=False, default='gold', allow_blank=True, allow_null=True)
     description = serializers.CharField(required=False, allow_blank=True, default='')
+
+    def validate_metal_type(self, value):
+        val = str(value or 'gold').strip().lower()
+        return val if val in ('gold', 'silver', 'platinum') else 'gold'
     collections = serializers.PrimaryKeyRelatedField(many=True, queryset=Collection.objects.all(), required=False, allow_empty=True)
     stones = ProductStoneSerializer(many=True, required=False)
     components = ProductComponentSerializer(many=True, required=False, allow_null=True)
