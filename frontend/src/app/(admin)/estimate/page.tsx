@@ -1197,6 +1197,13 @@ function generateReceiptRasterEscPos(
     <div className="min-h-screen lg:h-screen lg:overflow-hidden lg:flex lg:flex-col w-full bg-[#FAF7F2] text-slate-900 px-4 sm:px-6 pt-2 pb-4 print:min-h-0 print:h-auto print:overflow-visible print:block print:bg-white print:p-0 print:m-0">
       {/* Flexible Print Rules: auto-adjusts to any paper size (80mm, 58mm, A5, A4, Letter) */}
       <style jsx global>{`
+        .estimate-receipt-box {
+          width: ${is80 ? '72mm' : '38mm'};
+          min-width: ${is80 ? '72mm' : '38mm'};
+          max-width: ${is80 ? '72mm' : '38mm'};
+          padding: ${is80 ? '2.5mm 2mm' : '1.5mm 1mm'};
+          margin: 0 auto;
+        }
         @page {
           size: auto;
           margin: 6mm;
@@ -1224,7 +1231,7 @@ function generateReceiptRasterEscPos(
           #estimate-thermal-receipt * {
             visibility: visible !important;
           }
-          #estimate-thermal-receipt {
+          #estimate-thermal-receipt.estimate-receipt-box {
             position: absolute !important;
             left: 0 !important;
             top: 0 !important;
@@ -1690,13 +1697,8 @@ function generateReceiptRasterEscPos(
           <div
             id="estimate-thermal-receipt"
             ref={receiptRef}
-            className="bg-white text-black shadow-md border border-slate-300 print:shadow-none print:border-0"
+            className="estimate-receipt-box bg-white text-black shadow-md border border-slate-300 print:shadow-none print:border-0"
             style={{
-              width: is80 ? '72mm' : '38mm',
-              minWidth: is80 ? '72mm' : '38mm',
-              maxWidth: is80 ? '72mm' : '38mm',
-              padding: is80 ? '2.5mm 2mm' : '1.5mm 1mm',
-              margin: '0 auto',
               boxSizing: 'border-box',
               fontFamily: 'Arial, Helvetica, sans-serif',
               fontVariantNumeric: 'tabular-nums',

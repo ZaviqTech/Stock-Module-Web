@@ -2966,16 +2966,16 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
                   ))}
                 </div>
 
-                {/* Desktop Full Table View with Hold & Drag Horizontal Scroll */}
+                {/* Desktop Full Table View with Sticky Header & Internal Row Scroll */}
                 <div
                   ref={tableScrollRef}
                   onMouseDown={(e) => startDrag(e, tableScrollRef, setIsHoldingTable)}
-                  className={`hidden md:block overflow-x-auto w-full border border-slate-200/80 rounded-xl shadow-xs select-none touch-pan-x ${
+                  className={`hidden md:block overflow-x-auto overflow-y-auto max-h-[calc(100vh-195px)] w-full border border-slate-200/80 rounded-xl shadow-xs select-none touch-pan-x ${
                     isHoldingTable ? 'cursor-grabbing' : 'cursor-grab'
                   }`}
                 >
                     <table className="w-full text-left text-sm text-slate-800 font-normal border-collapse table-auto">
-                      <thead className="bg-slate-900 text-slate-100 text-[11px] uppercase tracking-wider font-bold border-b border-slate-800">
+                      <thead className="sticky top-0 z-20 bg-slate-900 text-slate-100 text-[11px] uppercase tracking-wider font-bold border-b border-slate-800">
                         <tr>
                           <th className="px-1.5 py-2 w-9 text-center align-middle">
                             <input

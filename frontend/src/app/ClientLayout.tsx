@@ -885,7 +885,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         </aside>
 
         {/* Main Page Content */}
-        <main className={`flex-grow flex flex-col w-full max-w-full min-h-screen print:min-h-0 print:pb-0 print:bg-white ${pathname.startsWith('/nimo') ? 'pb-0 h-screen overflow-hidden' : 'pb-12'}`}>
+        <main className={`flex-grow flex flex-col w-full max-w-full overflow-x-hidden min-h-screen print:min-h-0 print:pb-0 print:bg-white ${pathname.startsWith('/nimo') ? 'pb-0 h-screen overflow-hidden' : 'pb-4'}`}>
           {children}
         </main>
       </div>
