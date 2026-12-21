@@ -863,22 +863,24 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
     prevEditParamRef.current = editId;
   }, [searchParams]);
 
-  useEffect(() => {
-    const onReset = () => {
-      setIsCreatingProduct(false);
-      setEditingProductId(null);
-    };
-    window.addEventListener('zaviq-reset-products-view', onReset);
-    return () => window.removeEventListener('zaviq-reset-products-view', onReset);
-  }, []);
-
   const clearEditParam = () => {
     try {
-      if (typeof window !== 'undefined' && searchParams.get('edit')) {
+      if (typeof window !== 'undefined' && (searchParams.get('edit') || window.location.search.includes('edit='))) {
+        window.history.replaceState({}, '', '/products');
         router.replace('/products');
       }
     } catch (e) {}
   };
+
+  useEffect(() => {
+    const onReset = () => {
+      setIsCreatingProduct(false);
+      setEditingProductId(null);
+      clearEditParam();
+    };
+    window.addEventListener('zaviq-reset-products-view', onReset);
+    return () => window.removeEventListener('zaviq-reset-products-view', onReset);
+  }, [searchParams]);
 
   useEffect(() => {
     try {

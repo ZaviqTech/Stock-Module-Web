@@ -768,8 +768,12 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                 <Link
                   key={item.href}
                   href={item.href!}
-                  onClick={() => {
+                  onClick={(e) => {
                     if (item.href === '/products' && typeof window !== 'undefined') {
+                      if (pathname === '/products' || pathname === '/products/') {
+                        e.preventDefault();
+                        window.history.replaceState({}, '', '/products');
+                      }
                       window.dispatchEvent(new Event('zaviq-reset-products-view'));
                     }
                   }}
