@@ -1195,26 +1195,22 @@ function generateReceiptRasterEscPos(
 
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden lg:flex lg:flex-col w-full bg-[#FAF7F2] text-slate-900 px-4 sm:px-6 pt-2 pb-4 print:min-h-0 print:h-auto print:overflow-visible print:block print:bg-white print:p-0 print:m-0">
-      {/* Dynamic Thermal Printer Page Rules */}
+      {/* Flexible Print Rules: auto-adjusts to any paper size (80mm, 58mm, A5, A4, Letter) */}
       <style jsx global>{`
         @page {
-          size: ${is80 ? '80mm' : '40mm'} ${printHeightMm}mm;
-          margin: 0mm;
+          size: auto;
+          margin: 6mm;
         }
         @media print {
           html,
           body {
-            width: ${is80 ? '80mm' : '40mm'} !important;
-            min-width: ${is80 ? '80mm' : '40mm'} !important;
-            max-width: ${is80 ? '80mm' : '40mm'} !important;
-            height: ${printHeightMm}mm !important;
-            min-height: 0 !important;
-            max-height: ${printHeightMm}mm !important;
+            width: 100% !important;
+            height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
             color: #000000 !important;
-            overflow: hidden !important;
+            overflow: visible !important;
           }
           * {
             -webkit-print-color-adjust: exact !important;
@@ -1229,14 +1225,16 @@ function generateReceiptRasterEscPos(
             visibility: visible !important;
           }
           #estimate-thermal-receipt {
-            position: fixed !important;
-            left: ${is80 ? '4mm' : '1mm'} !important;
+            position: absolute !important;
+            left: 0 !important;
             top: 0 !important;
-            width: ${is80 ? '72mm' : '38mm'} !important;
-            min-width: ${is80 ? '72mm' : '38mm'} !important;
-            max-width: ${is80 ? '72mm' : '38mm'} !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
             margin: 0 !important;
-            padding: ${is80 ? '2mm 1mm' : '1.5mm 0.5mm'} !important;
+            padding: 4mm !important;
+            font-size: clamp(10px, 2.4vw, 15px) !important;
+            line-height: 1.45 !important;
             box-sizing: border-box !important;
             display: block !important;
             border: none !important;
