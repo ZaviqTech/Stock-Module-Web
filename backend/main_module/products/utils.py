@@ -444,28 +444,30 @@ def upload_image_to_supabase_bucket(file_obj, user_or_store_id, tag_code='genera
     bucket = getattr(settings, 'SUPABASE_STORAGE_BUCKET', 'products') or 'products'
 
     if sb_url and sb_key:
+        from supabase import create_client
+        sb = create_client(sb_url, sb_key)
+        file_obj.seek(0)
+        file_bytes = file_obj.read()
+        content_type = getattr(file_obj, 'content_type', None) or mimetypes.guess_type(clean_name)[0] or 'image/jpeg'
         try:
-            from supabase import create_client
-            sb = create_client(sb_url, sb_key)
-            file_obj.seek(0)
-            file_bytes = file_obj.read()
-            content_type = getattr(file_obj, 'content_type', None) or mimetypes.guess_type(clean_name)[0] or 'image/jpeg'
             sb.storage.from_(bucket).upload(
                 storage_path,
                 file_bytes,
                 {"content-type": content_type, "upsert": "true"},
             )
-            return sb.storage.from_(bucket).get_public_url(storage_path)
         except Exception as e:
-            logger.warning(f"Supabase upload failed for {storage_path}, falling back to local storage: {e}")
-            try:
-                file_obj.seek(0)
-            except Exception:
-                pass
+            if 'not found' in str(e).lower() or 'bucket' in str(e).lower():
+                sb.storage.create_bucket(bucket, options={"public": True})
+                sb.storage.from_(bucket).upload(
+                    storage_path,
+                    file_bytes,
+                    {"content-type": content_type, "upsert": "true"},
+                )
+            else:
+                raise
+        return sb.storage.from_(bucket).get_public_url(storage_path)
 
-    saved_path = default_storage.save(storage_path, file_obj)
-    media_prefix = getattr(settings, 'MEDIA_URL', '/media/')
-    return f"{media_prefix.rstrip('/')}/{saved_path.lstrip('/')}"
+    raise RuntimeError("Supabase Storage is not configured (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing).")
 
 
 def delete_image_from_supabase(image_url):
