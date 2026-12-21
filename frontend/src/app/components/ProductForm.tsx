@@ -2223,9 +2223,6 @@ export default function ProductForm({
             <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
               <div className="bg-amber-500 h-full rounded-full animate-pulse w-3/4"></div>
             </div>
-            <span className="text-[11px] text-amber-900 font-semibold bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
-              Please wait a moment...
-            </span>
           </div>
         </div>
       )}

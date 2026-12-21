@@ -642,42 +642,31 @@ export default function ProductDetailView({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-          {/* Images preview */}
+          {/* Images preview — auto-adjusting flexbox gallery */}
           <div className="md:col-span-5">
             {allImages.length > 0 ? (
-              <div className="space-y-2">
-                <div className="relative aspect-video max-h-48 w-full rounded-lg bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center group">
-                  <img
-                    src={allImages[activeImageIdx]}
-                    alt={itemDisplay}
-                    className="w-full h-full object-contain p-2"
-                  />
+              <div className="flex flex-wrap gap-3">
+                {allImages.map((imgUrl, i) => (
                   <button
+                    key={i}
                     type="button"
-                    onClick={() => setIsZoomModalOpen(true)}
-                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shadow-md"
-                    title="Zoom Image"
+                    onClick={() => {
+                      setActiveImageIdx(i);
+                      setIsZoomModalOpen(true);
+                    }}
+                    className="group relative flex-1 min-w-[130px] h-40 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-400 overflow-hidden flex items-center justify-center transition-all cursor-zoom-in shadow-2xs"
+                    title="Click to view full screen"
                   >
-                    <Maximize2 className="w-3.5 h-3.5" />
+                    <img
+                      src={imgUrl}
+                      alt={`${itemDisplay} ${i + 1}`}
+                      className="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-200"
+                    />
+                    <span className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </span>
                   </button>
-                </div>
-
-                {allImages.length > 1 && (
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                    {allImages.map((imgUrl, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setActiveImageIdx(i)}
-                        className={`w-12 h-12 rounded-lg border overflow-hidden shrink-0 transition-all cursor-pointer ${
-                          activeImageIdx === i ? 'border-amber-500 ring-2 ring-amber-500/30' : 'border-slate-200 hover:border-slate-300'
-                        }`}
-                      >
-                        <img src={imgUrl} alt={`Thumb ${i + 1}`} className="w-full h-full object-cover" />
-                      </button>
-                    ))}
-                  </div>
-                )}
+                ))}
               </div>
             ) : (
               <div className="py-6 text-center text-xs text-slate-400 bg-slate-50 rounded-lg border border-slate-200">
@@ -866,22 +855,51 @@ export default function ProductDetailView({
       {/* ── FULLSCREEN ZOOM MODAL ──────────────────────────────────────────── */}
       {isZoomModalOpen && allImages.length > 0 && (
         <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setIsZoomModalOpen(false)}
         >
-          <div className="relative max-w-4xl max-h-[90vh]">
+          <div
+            className="relative w-full h-full flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
             <img
               src={allImages[activeImageIdx]}
               alt={itemDisplay}
-              className="max-w-full max-h-[85vh] object-contain rounded-xl"
+              className="max-w-[94vw] max-h-[90vh] object-contain rounded-xl shadow-2xl"
             />
+
             <button
               type="button"
               onClick={() => setIsZoomModalOpen(false)}
-              className="absolute top-2 right-2 text-white bg-black/60 hover:bg-black/90 p-2 rounded-full cursor-pointer"
+              className="fixed top-4 right-4 text-white bg-white/15 hover:bg-white/30 w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold cursor-pointer transition-colors"
+              title="Close"
             >
               ✕
             </button>
+
+            {allImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setActiveImageIdx((prev) => (prev - 1 + allImages.length) % allImages.length)}
+                  className="fixed left-4 top-1/2 -translate-y-1/2 text-white bg-white/15 hover:bg-white/30 w-11 h-11 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer transition-colors"
+                  title="Previous image"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveImageIdx((prev) => (prev + 1) % allImages.length)}
+                  className="fixed right-4 top-1/2 -translate-y-1/2 text-white bg-white/15 hover:bg-white/30 w-11 h-11 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer transition-colors"
+                  title="Next image"
+                >
+                  ›
+                </button>
+                <div className="fixed bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-semibold">
+                  {activeImageIdx + 1} / {allImages.length}
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
