@@ -227,6 +227,7 @@ function bumpEstimateNumber(currentVal: string): string {
 export default function EstimatePage() {
   const apiBaseUrl = useConfigStore((state) => state.apiBaseUrl);
   const adminUser = useAuthStore((state) => state.adminUser);
+  const canEdit = adminUser?.role === 'owner' || adminUser?.permission === 'view_edit';
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -1289,14 +1290,16 @@ function generateReceiptRasterEscPos(
               <span className="text-amber-900/80">Enter 24K, 22K, 18K rates to calculate estimates.</span>
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsRateModalOpen(true)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-bold shadow-2xs transition-all cursor-pointer shrink-0"
-          >
-            <TrendingUp className="w-3 h-3" />
-            + Enter Today's Rates
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => setIsRateModalOpen(true)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-bold shadow-2xs transition-all cursor-pointer shrink-0"
+            >
+              <TrendingUp className="w-3 h-3" />
+              + Enter Today's Rates
+            </button>
+          )}
         </div>
       )}
 
@@ -1517,21 +1520,23 @@ function generateReceiptRasterEscPos(
               </div>
             </div>
 
-            <div className="sm:col-span-2">
-              <button
-                type="button"
-                onClick={handleSaveShopDetails}
-                disabled={isSavingShop || !shopDirty}
-                className="w-full px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-black disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
-              >
-                {isSavingShop ? (
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Save className="w-3.5 h-3.5" />
-                )}
-                <span>{isSavingShop ? 'Saving' : 'Save'}</span>
-              </button>
-            </div>
+            {canEdit && (
+              <div className="sm:col-span-2">
+                <button
+                  type="button"
+                  onClick={handleSaveShopDetails}
+                  disabled={isSavingShop || !shopDirty}
+                  className="w-full px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-black disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                >
+                  {isSavingShop ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Save className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isSavingShop ? 'Saving' : 'Save'}</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Lookup Error Display */}
@@ -1541,7 +1546,7 @@ function generateReceiptRasterEscPos(
                 <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
-              {errorCode === 'NO_TODAY_RATE' && (
+              {errorCode === 'NO_TODAY_RATE' && canEdit && (
                 <button
                   type="button"
                   onClick={() => setIsRateModalOpen(true)}

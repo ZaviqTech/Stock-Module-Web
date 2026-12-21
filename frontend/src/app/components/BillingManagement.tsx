@@ -23,6 +23,7 @@ import {
 import toast from 'react-hot-toast';
 import { useSearchParams } from 'next/navigation';
 import { useConfigStore } from '@/store/configStore';
+import { useAuthStore } from '@/store/authStore';
 import { adminFetch } from '@/app/utils/api';
 
 interface BilledItemPiece {
@@ -82,6 +83,8 @@ interface ProductPreview {
 
 export default function BillingManagement() {
   const apiBaseUrl = useConfigStore((state) => state.apiBaseUrl);
+  const adminUser = useAuthStore((state) => state.adminUser);
+  const canEdit = adminUser?.role === 'owner' || adminUser?.permission === 'view_edit';
   const searchParams = useSearchParams();
 
   const [activeTab, setActiveTab] = useState<'list' | 'add'>('list');
@@ -493,18 +496,20 @@ export default function BillingManagement() {
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleOpenAddTab}
-            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
-              activeTab === 'add'
-                ? 'bg-black text-white shadow-xs'
-                : 'text-zinc-600 hover:text-black'
-            }`}
-          >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Add Bill</span>
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={handleOpenAddTab}
+              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                activeTab === 'add'
+                  ? 'bg-black text-white shadow-xs'
+                  : 'text-zinc-600 hover:text-black'
+              }`}
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Add Bill</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -605,9 +610,11 @@ export default function BillingManagement() {
               <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
                 {searchQuery
                   ? 'Try adjusting your search query.'
-                  : 'Click "Add Bill" above to create your first customer bill.'}
+                  : canEdit
+                    ? 'Click "Add Bill" above to create your first customer bill.'
+                    : 'No customer bills have been recorded yet.'}
               </p>
-              {!searchQuery && (
+              {!searchQuery && canEdit && (
                 <button
                   type="button"
                   onClick={handleOpenAddTab}
@@ -711,14 +718,18 @@ export default function BillingManagement() {
                           )}
                         </td>
                         <td className="py-2.5 px-4 text-right">
-                          <button
-                            type="button"
-                            onClick={() => setItemToDelete(b)}
-                            title="Delete Bill (restores stock)"
-                            className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-slate-100 transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {canEdit ? (
+                            <button
+                              type="button"
+                              onClick={() => setItemToDelete(b)}
+                              title="Delete Bill (restores stock)"
+                              className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-slate-300">—</span>
+                          )}
                         </td>
                       </tr>
                     ))}

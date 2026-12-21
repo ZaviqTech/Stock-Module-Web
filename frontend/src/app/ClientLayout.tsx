@@ -794,13 +794,15 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     Today's Rates
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setIsRateModalOpen(true)}
-                    className="text-[10px] font-bold text-slate-700 hover:text-black hover:underline cursor-pointer"
-                  >
-                    {todayRateData ? 'Update' : '+ Enter'}
-                  </button>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => setIsRateModalOpen(true)}
+                      className="text-[10px] font-bold text-slate-700 hover:text-black hover:underline cursor-pointer"
+                    >
+                      {todayRateData ? 'Update' : '+ Enter'}
+                    </button>
+                  )}
                 </div>
 
                 {todayRateData ? (
@@ -824,7 +826,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                       </span>
                     </div>
                   </div>
-                ) : (
+                ) : canEdit ? (
                   <button
                     type="button"
                     onClick={() => setIsRateModalOpen(true)}
@@ -832,14 +834,16 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                   >
                     + Enter Rate
                   </button>
+                ) : (
+                  <div className="text-[11px] text-slate-400 italic py-1">Rates not entered yet</div>
                 )}
               </div>
             ) : (
               <button
                 type="button"
-                onClick={() => setIsRateModalOpen(true)}
-                title={todayRateData ? `Today: 24K: ₹${todayRateData.rate_24k} | 22K: ₹${todayRateData.rate_22k} | 18K: ₹${todayRateData.rate_18k}` : "Enter Today's Rate"}
-                className="w-full flex items-center justify-center p-1.5 text-slate-700 hover:text-black hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                onClick={() => canEdit && setIsRateModalOpen(true)}
+                title={todayRateData ? `Today: 24K: ₹${todayRateData.rate_24k} | 22K: ₹${todayRateData.rate_22k} | 18K: ₹${todayRateData.rate_18k}` : (canEdit ? "Enter Today's Rate" : "Rates not entered yet")}
+                className={`w-full flex items-center justify-center p-1.5 text-slate-700 rounded-lg transition-colors ${canEdit ? 'hover:text-black hover:bg-slate-100 cursor-pointer' : 'cursor-default opacity-80'}`}
               >
                 <TrendingUp className="w-4 h-4 text-slate-700" />
               </button>

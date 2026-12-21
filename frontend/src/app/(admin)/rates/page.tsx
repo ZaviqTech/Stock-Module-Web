@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { RefreshCw, Plus, Edit, Trash2, Calendar, TrendingUp, Table, LineChart } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useConfigStore } from '@/store/configStore';
+import { useAuthStore } from '@/store/authStore';
 import { adminFetch } from '@/app/utils/api';
 import RateModal from '@/modals/RateModal';
 import ConfirmModal from '@/modals/ConfirmModal';
@@ -22,6 +23,8 @@ interface MetalRateRecord {
 
 export default function RatesPage() {
   const apiBaseUrl = useConfigStore((state) => state.apiBaseUrl);
+  const adminUser = useAuthStore((state) => state.adminUser);
+  const canEdit = adminUser?.role === 'owner' || adminUser?.permission === 'view_edit';
 
   const [rates, setRates] = useState<MetalRateRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -188,7 +191,7 @@ export default function RatesPage() {
               ({formatDate(todayStr)})
             </span>
           </div>
-          {todayRate ? (
+          {canEdit && (todayRate ? (
             <button
               type="button"
               onClick={() => handleOpenEdit(todayRate)}
@@ -204,7 +207,7 @@ export default function RatesPage() {
             >
               + Enter Rate for Today
             </button>
-          )}
+          ))}
         </div>
 
         <div className="grid grid-cols-3 gap-3">
@@ -291,26 +294,30 @@ export default function RatesPage() {
                       {formatCurrency(row.rate_18k)}
                     </td>
                     <td className="py-2 px-3 text-center">
-                      <div className="flex items-center justify-center gap-1.5">
-                        {row.rate_date === todayStr && (
+                      {canEdit ? (
+                        <div className="flex items-center justify-center gap-1.5">
+                          {row.rate_date === todayStr && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEdit(row)}
+                              className="p-1 rounded text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                              title="Edit Today's Rate"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           <button
                             type="button"
-                            onClick={() => handleOpenEdit(row)}
-                            className="p-1 rounded text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-                            title="Edit Today's Rate"
+                            onClick={() => handleDeleteClick(row)}
+                            className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                            title="Delete Rate"
                           >
-                            <Edit className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteClick(row)}
-                          className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                          title="Delete Rate"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-slate-400 font-mono">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}

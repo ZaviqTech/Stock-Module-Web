@@ -29,6 +29,7 @@ import {
 import toast from 'react-hot-toast';
 import { adminFetch } from '../utils/api';
 import { useConfigStore } from '@/store/configStore';
+import { useAuthStore } from '@/store/authStore';
 import { useAdminDataStore } from '@/store/adminDataStore';
 import ConfirmModal from '@/modals/ConfirmModal';
 import { resolveImageUrl } from '../utils/imageUtils';
@@ -64,6 +65,8 @@ const getImageStatusBadge = (prod: any): { key: 'N' | 'T' | 'Y'; label: string; 
 export default function DiamondProducts() {
   const router = useRouter();
   const apiBaseUrl = useConfigStore(state => state.apiBaseUrl);
+  const adminUser = useAuthStore(state => state.adminUser);
+  const canEdit = adminUser?.role === 'owner' || adminUser?.permission === 'view_edit';
   const API_BASE_URL = `${apiBaseUrl}/admin_panel`;
 
   // State (backed by Zustand cache so tab switches don't re-fetch)
@@ -344,6 +347,7 @@ export default function DiamondProducts() {
 
   // Toggle Checked in Stock
   const handleToggleChecked = async (id: number, currentVal: boolean) => {
+    if (!canEdit) return;
     setUpdatingCheckedId(id);
     try {
       const res = await adminFetch(`${API_BASE_URL}/diamond-products/${id}/toggle-checked/`, {
@@ -486,14 +490,16 @@ export default function DiamondProducts() {
       {/* ── 2. RESPONSIVE SEARCH & ACTION BAR ── */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full">
         {/* Quick action buttons */}
-        <div className="flex items-center gap-2 shrink-0">
-          <Link
-            href="/diamond/new"
-            className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-1.5 px-3.5 text-xs rounded-lg transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer h-[36px]"
-          >
-            <Plus className="w-3.5 h-3.5 text-slate-950" /> Add Diamond
-          </Link>
-        </div>
+        {canEdit && (
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/diamond/new"
+              className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-1.5 px-3.5 text-xs rounded-lg transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer h-[36px]"
+            >
+              <Plus className="w-3.5 h-3.5 text-slate-950" /> Add Diamond
+            </Link>
+          </div>
+        )}
 
         {/* Search Input Bar */}
         <div className="flex items-center relative flex-1 min-w-[240px]">
@@ -672,14 +678,18 @@ export default function DiamondProducts() {
           <div className="p-12 text-center space-y-3">
             <Gem className="w-10 h-10 text-slate-300 mx-auto" />
             <h3 className="text-sm font-bold text-slate-900">No diamond products found</h3>
-            <p className="text-xs text-slate-500">Get started by creating your first diamond catalogue piece.</p>
-            <Link
-              href="/diamond/new"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Diamond</span>
-            </Link>
+            <p className="text-xs text-slate-500">
+              {canEdit ? 'Get started by creating your first diamond catalogue piece.' : 'No diamond pieces match your current filters.'}
+            </p>
+            {canEdit && (
+              <Link
+                href="/diamond/new"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Diamond</span>
+              </Link>
+            )}
           </div>
         ) : (
           <div
@@ -872,8 +882,11 @@ export default function DiamondProducts() {
                           <div className="flex flex-col items-center justify-center">
                             <button
                               type="button"
+                              disabled={!canEdit}
                               onClick={() => handleToggleChecked(prod.id, Boolean(prod.is_checked))}
-                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer border ${
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold transition-all border ${
+                                canEdit ? 'cursor-pointer' : 'cursor-default opacity-85'
+                              } ${
                                 prod.is_checked
                                   ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
                                   : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100 hover:text-slate-700'
@@ -993,21 +1006,25 @@ export default function DiamondProducts() {
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </Link>
-                          <Link
-                            href={`/diamond/edit?id=${prod.id}`}
-                            className="p-1 text-amber-600 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition-colors inline-flex items-center justify-center cursor-pointer"
-                            title="Edit Diamond Product"
-                          >
-                            <Edit className="w-3.5 h-3.5" />
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteProductId(prod.id)}
-                            className="p-1 text-red-600 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                            title="Delete Diamond Product"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {canEdit && (
+                            <>
+                              <Link
+                                href={`/diamond/edit?id=${prod.id}`}
+                                className="p-1 text-amber-600 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition-colors inline-flex items-center justify-center cursor-pointer"
+                                title="Edit Diamond Product"
+                              >
+                                <Edit className="w-3.5 h-3.5" />
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteProductId(prod.id)}
+                                className="p-1 text-red-600 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                title="Delete Diamond Product"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
