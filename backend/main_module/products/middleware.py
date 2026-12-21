@@ -188,9 +188,9 @@ class ActiveDeviceTrackerMiddleware:
         else:
             ip = request.META.get('REMOTE_ADDR', '127.0.0.1')
 
-        # Ignore internal noise / static files / favicon
+        # Ignore internal noise / static files / favicon / ping
         path = request.path
-        if not path.startswith('/static/') and not path.startswith('/favicon.ico'):
+        if not path.startswith('/static/') and not path.startswith('/favicon.ico') and not path.endswith('/ping/'):
             caller = get_authenticated_staff(request)
             username = caller.username if caller else 'Guest/Anonymous'
             role = caller.role if caller else 'unauthenticated'

@@ -3,6 +3,7 @@ import json
 import logging
 import os
 import secrets
+import time
 import urllib.error
 import urllib.request
 from django.core import signing
@@ -36,7 +37,15 @@ class IsStaffOrOwnerWithEditPermission(BasePermission):
         return True
 
 
+_STAFF_TABLE_ENSURED = False
+_STAFF_AUTH_CACHE = {}  # (uid, sid) -> (expires_at, account)
+_STAFF_AUTH_TTL_SECONDS = 30
+
+
 def ensure_staff_table():
+    global _STAFF_TABLE_ENSURED
+    if _STAFF_TABLE_ENSURED:
+        return
     from django.db import connection
     try:
         with connection.cursor() as cursor:
@@ -106,6 +115,7 @@ def ensure_staff_table():
                     cursor.execute("ALTER TABLE products_staffaccount ADD COLUMN store_id INTEGER;")
                 if 'email' not in existing_cols:
                     cursor.execute("ALTER TABLE products_staffaccount ADD COLUMN email VARCHAR(254) NOT NULL DEFAULT '';")
+        _STAFF_TABLE_ENSURED = True
     except Exception as e:
         logger.warning(f"ensure_staff_table warning: {e}")
 
@@ -176,6 +186,9 @@ def _serialize_user_and_store(account: StaffAccount) -> tuple[dict, dict | None]
 
 
 def get_authenticated_staff(request) -> StaffAccount | None:
+    if hasattr(request, '_cached_staff_resolved'):
+        return request._cached_staff
+
     auth_header = request.headers.get('Authorization', '')
     token = None
     if auth_header.startswith('Bearer ') or auth_header.startswith('Token '):
@@ -184,19 +197,34 @@ def get_authenticated_staff(request) -> StaffAccount | None:
         token = request.COOKIES.get('staff_token')
 
     if not token or str(token).lower() in ('', 'null', 'undefined', 'none'):
+        request._cached_staff = None
+        request._cached_staff_resolved = True
         return None
 
     claims = verify_staff_token(token)
     if not claims:
+        request._cached_staff = None
+        request._cached_staff_resolved = True
         return None
+
+    cache_key = (int(claims['uid']), int(claims['sid']))
+    now = time.time()
+    cached = _STAFF_AUTH_CACHE.get(cache_key)
+    if cached and cached[0] > now:
+        request._cached_staff = cached[1]
+        request._cached_staff_resolved = True
+        return cached[1]
 
     try:
         ensure_staff_table()
         account = (
             StaffAccount.objects.select_related('store')
-            .filter(id=int(claims['uid']), store_id=int(claims['sid']), store__is_active=True)
+            .filter(id=cache_key[0], store_id=cache_key[1], store__is_active=True)
             .first()
         )
+        _STAFF_AUTH_CACHE[cache_key] = (now + _STAFF_AUTH_TTL_SECONDS, account)
+        request._cached_staff = account
+        request._cached_staff_resolved = True
         return account
     except Exception:
         return None

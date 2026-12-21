@@ -312,6 +312,12 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
       ssoHandledRef.current = true;
       setIsHandlingSso(true);
 
+      // Immediately remove token from address bar so it is never exposed
+      params.delete('token');
+      const nextSearch = params.toString();
+      const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', cleanUrl);
+
       try {
         const uuid = await resolveDeviceUuid();
         const res = await fetch(`${apiBaseUrl}/admin_panel/auth/sso/`, {
@@ -330,10 +336,6 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         const token = payload.token || json.token;
 
         if (res.ok && (json.success || payload.success) && user && token) {
-          params.delete('token');
-          const nextSearch = params.toString();
-          const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
-          window.history.replaceState({}, '', cleanUrl);
           useAuthStore.getState().adminLogin(user, token);
           router.replace('/products');
           return true;
