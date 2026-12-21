@@ -26,6 +26,13 @@ function FileUploadBox({
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [currentInitialImages, setCurrentInitialImages] = useState<string[]>(initialImages);
   const [previews, setPreviews] = useState<string[]>(initialImages);
+
+  useEffect(() => {
+    setCurrentInitialImages(initialImages);
+    if (selectedFiles.length === 0) {
+      setPreviews(initialImages);
+    }
+  }, [initialImages]);
   const compressionSize = 0.2; // Locked to 200 KB compression
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [processingStatus, setProcessingStatus] = useState<string>('');
@@ -433,7 +440,7 @@ function FileUploadBox({
                 type="button"
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => { e.stopPropagation(); removeImage(index); }}
-                className="absolute top-2 right-2 z-20 w-6 h-6 rounded-full bg-slate-900/80 hover:bg-rose-600 text-white flex items-center justify-center text-xs font-bold shadow-md transition-all opacity-0 group-hover:opacity-100 border border-white/20 cursor-pointer"
+                className="absolute top-2 right-2 z-20 w-6 h-6 rounded-full bg-slate-900/80 hover:bg-rose-600 text-white flex items-center justify-center text-xs font-bold shadow-md transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 border border-white/20 cursor-pointer"
                 title="Remove image"
               >
                 ✕

@@ -2865,22 +2865,6 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
           
           <div className="bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 overflow-hidden shadow-2xl w-full">
             {/* Top indeterminate progress bar when fetching or refreshing */}
-            {isRefreshing && (
-              <div className="w-full h-1 bg-amber-100/60 overflow-hidden relative">
-                <div className="h-full bg-gradient-to-r from-amber-400 via-amber-600 to-amber-500 animate-pulse w-full"></div>
-              </div>
-            )}
-
-            {isRefreshing && products.length > 0 && (
-              <div className="flex items-center justify-between px-4 py-2 bg-amber-50/90 border-b border-amber-200 text-xs text-amber-900 font-semibold">
-                <div className="flex items-center gap-2">
-                  <RefreshCw className="w-3.5 h-3.5 text-amber-600 animate-spin" />
-                  <span>Refreshing product catalogue...</span>
-                </div>
-                <span className="text-[11px] text-amber-700 font-mono">Syncing latest inventory</span>
-              </div>
-            )}
-
             {isServerError ? (
               <div className="p-12 text-center bg-white rounded-2xl border border-red-200 shadow-sm space-y-4 my-4">
                 <div className="w-14 h-14 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto border border-red-200 shadow-inner">

@@ -26,7 +26,7 @@ import { cleanNumberInput, blockNonNumericKeys, formatNumberForInput } from '../
 import { useAuthStore } from '@/store/authStore';
 import { useConfigStore } from '@/store/configStore';
 import { useAdminDataStore } from '@/store/adminDataStore';
-import LoadingScreen, { CircularLoader } from './LoadingScreen';
+import { CircularLoader } from './LoadingScreen';
 import ConfirmModal from '@/modals/ConfirmModal';
 
 // Lazy-load TiptapEditor for performance
@@ -1701,14 +1701,8 @@ export default function ProductForm({
 
   if (isLoading) {
     return (
-      <div className="py-24">
-        <LoadingScreen
-          message={productId ? "Loading Product..." : "Preparing Form..."}
-          subMessage="Please wait..."
-          fullScreen={false}
-          size="lg"
-          color="gold"
-        />
+      <div className="py-20 flex items-center justify-center">
+        <CircularLoader size="lg" color="gold" />
       </div>
     );
   }
@@ -2207,22 +2201,12 @@ export default function ProductForm({
 
       {/* ── SUBMISSION LOADING OVERLAY ────────────────────────────────────── */}
       {isSubmitting && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white rounded-2xl p-8 max-w-sm w-full shadow-2xl border border-slate-200 flex flex-col items-center text-center space-y-4">
-            <div className="relative">
-              <CircularLoader size="xl" color="gold" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">
-                {productId ? 'Updating Product...' : 'Saving Product...'}
-              </h3>
-              <p className="text-xs text-slate-500 mt-1">
-                Please wait a moment...
-              </p>
-            </div>
-            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-              <div className="bg-amber-500 h-full rounded-full animate-pulse w-3/4"></div>
-            </div>
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+          <div className="bg-white rounded-2xl px-8 py-6 shadow-2xl border border-slate-200 flex flex-col items-center text-center space-y-3">
+            <CircularLoader size="lg" color="gold" />
+            <h3 className="text-sm font-bold text-slate-900">
+              {productId ? 'Updating Product...' : 'Saving Product...'}
+            </h3>
           </div>
         </div>
       )}
