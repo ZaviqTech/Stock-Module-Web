@@ -271,9 +271,14 @@ class ZavIQSsoLoginView(APIView):
         try:
             ensure_staff_table()
             with transaction.atomic():
-                store = Store.objects.filter(store_key__iexact=store_key).first()
+                store = Store.objects.filter(store_key=store_key).first()
                 if not store:
-                    store = Store.objects.filter(owner_email__iexact=email).first()
+                    store = next(
+                        (s for s in Store.objects.all() if str(s.store_key or '').strip().upper() == store_key),
+                        None,
+                    )
+                if not store:
+                    store = Store.objects.filter(owner_email=email).first() or Store.objects.filter(owner_email__iexact=email).first()
                     if store:
                         store.store_key = store_key
                         if store_name:
@@ -345,7 +350,12 @@ class StaffLoginView(APIView):
 
         try:
             ensure_staff_table()
-            store = Store.objects.filter(store_key__iexact=store_key, is_active=True).first()
+            store = Store.objects.filter(store_key=store_key, is_active=True).first()
+            if not store:
+                store = next(
+                    (s for s in Store.objects.filter(is_active=True) if str(s.store_key or '').strip().upper() == store_key),
+                    None,
+                )
             if not store:
                 return Response(
                     {"success": False, "error": "Invalid store key, email, or password."},
