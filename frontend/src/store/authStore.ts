@@ -71,6 +71,9 @@ export const useAuthStore = create<AuthState>()(
             if (resolvedToken) {
               localStorage.setItem('bullionkart-admin-token', resolvedToken);
             }
+            if (adminUser?.store_key) {
+              localStorage.setItem('zaviq_last_store_id', String(adminUser.store_key).trim().toUpperCase());
+            }
           }
         } catch (e) {}
         set({ 

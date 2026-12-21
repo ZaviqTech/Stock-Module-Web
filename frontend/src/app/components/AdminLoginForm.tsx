@@ -10,6 +10,7 @@ import { ShieldAlert, Loader2, KeyRound, ShieldCheck, ArrowRight } from 'lucide-
 import { APP_VERSION } from '@/config/version';
 
 const AUTH_URL = (process.env.NEXT_PUBLIC_AUTH_URL || 'http://localhost:3001').replace(/\/+$/, '');
+const LAST_STORE_KEY_STORAGE = 'zaviq_last_store_id';
 
 export default function AdminLoginForm() {
   const router = useRouter();
@@ -27,6 +28,10 @@ export default function AdminLoginForm() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    try {
+      const savedStoreKey = localStorage.getItem(LAST_STORE_KEY_STORAGE);
+      if (savedStoreKey) setStoreKey(savedStoreKey);
+    } catch {}
     const ssoErr = sessionStorage.getItem('zaviq_sso_error');
     if (ssoErr) {
       setError(ssoErr);
@@ -91,6 +96,9 @@ export default function AdminLoginForm() {
       const token = payload.token || json.token;
 
       if (res.ok && (json.success || payload.success) && user && token) {
+        try {
+          localStorage.setItem(LAST_STORE_KEY_STORAGE, cleanKey);
+        } catch {}
         adminLogin(user, token);
         router.push('/products');
       } else {
