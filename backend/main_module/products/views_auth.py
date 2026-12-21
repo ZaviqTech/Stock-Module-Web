@@ -325,10 +325,25 @@ class ZavIQSsoLoginView(APIView):
                         )
 
                 owner = (
-                    StaffAccount.objects.filter(store=store, role__iexact='owner')
+                    StaffAccount.objects.filter(store=store, role='owner')
                     .order_by('id')
                     .first()
                 )
+                if not owner:
+                    owner = (
+                        StaffAccount.objects.filter(store=store, email=email)
+                        .order_by('id')
+                        .first()
+                    )
+                if not owner:
+                    owner = next(
+                        (
+                            acc for acc in StaffAccount.objects.filter(store=store).order_by('id')
+                            if str(acc.role or '').strip().lower() == 'owner'
+                            or str(acc.email or '').strip().lower() == email
+                        ),
+                        None,
+                    )
                 if not owner:
                     owner = StaffAccount(
                         store=store,
@@ -393,9 +408,18 @@ class StaffLoginView(APIView):
             account = (
                 StaffAccount.objects.select_related('store')
                 .filter(store=store)
-                .filter(Q(email__iexact=identifier) | Q(username__iexact=identifier))
+                .filter(Q(email=identifier) | Q(username=identifier))
                 .first()
             )
+            if not account:
+                account = next(
+                    (
+                        acc for acc in StaffAccount.objects.select_related('store').filter(store=store)
+                        if str(acc.email or '').strip().lower() == identifier
+                        or str(acc.username or '').strip().lower() == identifier
+                    ),
+                    None,
+                )
             if not account or not account.check_password(password):
                 return Response(
                     {"success": False, "error": "Invalid store key, email, or password."},
@@ -534,8 +558,11 @@ class StaffViewSet(viewsets.ViewSet):
 
         exists = (
             StaffAccount.objects.filter(store_id=caller.store_id)
-            .filter(Q(email__iexact=email) | Q(username__iexact=email))
+            .filter(Q(email=email) | Q(username=email))
             .exists()
+        ) or any(
+            str(acc.email or '').strip().lower() == email or str(acc.username or '').strip().lower() == email
+            for acc in StaffAccount.objects.filter(store_id=caller.store_id)
         )
         if exists:
             return Response({"error": f"'{email}' already exists in this store."}, status=status.HTTP_400_BAD_REQUEST)
@@ -591,8 +618,12 @@ class StaffViewSet(viewsets.ViewSet):
             duplicate = (
                 StaffAccount.objects.filter(store_id=caller.store_id)
                 .exclude(pk=staff.pk)
-                .filter(Q(email__iexact=clean_email) | Q(username__iexact=clean_email))
+                .filter(Q(email=clean_email) | Q(username=clean_email))
                 .exists()
+            ) or any(
+                str(acc.email or '').strip().lower() == clean_email
+                or str(acc.username or '').strip().lower() == clean_email
+                for acc in StaffAccount.objects.filter(store_id=caller.store_id).exclude(pk=staff.pk)
             )
             if duplicate:
                 return Response({"error": f"'{clean_email}' already exists in this store."}, status=status.HTTP_400_BAD_REQUEST)
