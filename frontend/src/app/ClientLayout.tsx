@@ -868,6 +868,15 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                       )}
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => adminLogout()}
+                    title="Sign Out"
+                    aria-label="Sign Out"
+                    className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
                 </div>
                 <div className="mt-1 pt-1 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 font-mono px-1">
                   <span>App Version</span>
@@ -875,7 +884,16 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                 </div>
               </>
             ) : (
-              <div>
+              <div className="flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => adminLogout()}
+                  title="Sign Out"
+                  aria-label="Sign Out"
+                  className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
                 <div className="text-[9px] font-mono text-slate-400 text-center mt-0.5">
                   v{APP_VERSION}
                 </div>

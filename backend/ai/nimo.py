@@ -83,7 +83,7 @@ FINAL_RESPONSE_JSON_SCHEMA = {
 
 SCHEMA_DESCRIPTION = """
 SQLite Read-Only Tables (all values are decrypted plaintext):
-1. products(id, tag, tag_num, title, item, metal_type, purity, gross_weight, weight, weight_band, addon_price, quantity, availability_status, availability_in_stock, vendor_code, is_checked, is_on_website, is_active, created_at)
+1. products(id, tag, tag_num, title, item, metal_type, purity, gross_weight, weight, weight_band, addon_price, quantity, availability_status, availability_in_stock, vendor_code, is_checked, is_on_database, is_active, created_at)
    - item: jewellery type/category like 'Necklace', 'Necklace set', 'Bangle', 'Chain', 'Earrings', 'Ring', 'Pendant Set', 'Mangalsutra' (title is usually empty ''!)
    - metal_type: 'GOLD', 'SILVER', etc.
    - availability_status: 'IN_STOCK', 'OUT_OF_STOCK', 'MADE_TO_ORDER'
@@ -92,7 +92,7 @@ SQLite Read-Only Tables (all values are decrypted plaintext):
    - tag_num: INTEGER numeric value of tag (lower tag_num = OLDER stock, higher tag_num = NEWER/RECENT stock). Use tag_num for oldest/newest stock ordering!
 2. product_components(id, product_id, tag, name, component_type, metal_type, purity, huid, gross_weight, weight, addon_price, is_billed, bill_number, billed_at)
 3. product_stones(id, product_id, component_id, stone_name, quantity, weight, weight_unit, price)
-4. diamond_products(id, tag, tag_num, title, item, metal_type, purity, gross_weight, weight, weight_band, addon_price, certificate, vendor_code, quantity, is_checked, is_on_website, is_active, created_at)
+4. diamond_products(id, tag, tag_num, title, item, metal_type, purity, gross_weight, weight, weight_band, addon_price, certificate, vendor_code, quantity, is_checked, is_active, created_at)
    - item: jewellery type/category like 'Ring', 'Earrings', 'Necklace', 'Pendant', 'Bracelet' (title is usually empty ''!).
    - active in-stock diamonds have is_active = 1 AND quantity > 0 (no availability_status column).
    - tag: D-series tag like 'D-1201', 'D-1213'; tag_num: INTEGER numeric part (lower = OLDER, higher = NEWER).
@@ -236,6 +236,7 @@ def _sqlite_readonly_authorizer(action, arg1, arg2, db_name, trigger_name):
 
 def _build_decrypted_memory_db(store_id: int | None = None) -> sqlite3.Connection:
     from main_module.products.models import (
+        BilledDiamondItem,
         BilledItem,
         DailyMetalRate,
         DiamondDetail,
@@ -266,7 +267,7 @@ def _build_decrypted_memory_db(store_id: int | None = None) -> sqlite3.Connectio
             id INTEGER PRIMARY KEY, tag TEXT, tag_num INTEGER, title TEXT, item TEXT, metal_type TEXT, purity TEXT,
             gross_weight REAL, weight REAL, weight_band TEXT, addon_price REAL, quantity INTEGER,
             availability_status TEXT, availability_in_stock INTEGER, vendor_code TEXT,
-            is_checked INTEGER, is_on_website INTEGER, is_active INTEGER, created_at TEXT
+            is_checked INTEGER, is_on_database INTEGER, is_active INTEGER, created_at TEXT
         );
         CREATE TABLE product_components (
             id INTEGER PRIMARY KEY, product_id INTEGER, tag TEXT, name TEXT, component_type TEXT,
@@ -280,7 +281,7 @@ def _build_decrypted_memory_db(store_id: int | None = None) -> sqlite3.Connectio
         CREATE TABLE diamond_products (
             id INTEGER PRIMARY KEY, tag TEXT, tag_num INTEGER, title TEXT, item TEXT, metal_type TEXT, purity TEXT,
             gross_weight REAL, weight REAL, weight_band TEXT, addon_price REAL, certificate TEXT, vendor_code TEXT,
-            quantity INTEGER, is_checked INTEGER, is_on_website INTEGER, is_active INTEGER, created_at TEXT
+            quantity INTEGER, is_checked INTEGER, is_active INTEGER, created_at TEXT
         );
         CREATE TABLE diamond_details (
             id INTEGER PRIMARY KEY, diamond_product_id INTEGER, shape TEXT, pcs INTEGER, weight REAL, price REAL
@@ -306,7 +307,7 @@ def _build_decrypted_memory_db(store_id: int | None = None) -> sqlite3.Connectio
             (p.id, s(p.tag), _extract_tag_num(p.tag), s(p.title), s(p.item), s(p.metal_type).upper(), s(p.purity),
              f(p.gross_weight), f(p.weight), _weight_band(p.weight or p.gross_weight), f(p.addon_price), int(p.quantity or 0),
              s(p.availability_status).upper(), int(p.availability_in_stock or 0), s(p.vendor_code),
-             b(p.is_checked), b(p.is_on_website), b(p.is_active), dt(p.created_at))
+             b(p.is_checked), b(getattr(p, "is_on_database", True)), b(p.is_active), dt(p.created_at))
             for p in _for_store(Product.objects, Product).defer(
                 "images", "primary_image_url", "description", "short_description", "image_metadata", "additional_info"
             )
@@ -330,11 +331,11 @@ def _build_decrypted_memory_db(store_id: int | None = None) -> sqlite3.Connectio
         ],
     )
     cur.executemany(
-        "INSERT INTO diamond_products VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO diamond_products VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         [
             (d.id, s(d.tag), _extract_tag_num(d.tag), s(d.title), s(d.item), s(d.metal_type).upper(), s(d.purity),
              f(d.gross_weight), f(d.weight), _weight_band(d.weight or d.gross_weight), f(d.addon_price), s(d.certificate), s(d.vendor_code),
-             int(d.quantity or 0), b(d.is_checked), b(d.is_on_website), b(d.is_active), dt(d.created_at))
+             int(d.quantity or 0), b(d.is_checked), b(d.is_active), dt(d.created_at))
             for d in _for_store(DiamondProduct.objects, DiamondProduct).defer(
                 "images", "primary_image_url", "description", "short_description", "image_metadata"
             )
@@ -347,13 +348,19 @@ def _build_decrypted_memory_db(store_id: int | None = None) -> sqlite3.Connectio
             for dd in _for_store(DiamondDetail.objects, DiamondDetail, "product")
         ],
     )
+    billed_rows = [
+        (bi.id, bi.product_id, bi.diamond_product_id, s(bi.tag), s(bi.bill_number), s(bi.phone_number),
+         int(bi.quantity or 1), s(bi.product_title), f(bi.product_weight), b(bi.deducted_stock), dt(bi.created_at))
+        for bi in _for_store(BilledItem.objects, BilledItem)
+    ]
+    billed_diamond_rows = [
+        (1000000 + bdi.id, None, bdi.diamond_product_id, s(bdi.tag), s(bdi.bill_number), s(bdi.phone_number),
+         int(bdi.quantity or 1), s(bdi.product_title), f(bdi.net_weight or bdi.gross_weight), b(bdi.deducted_stock), dt(bdi.created_at))
+        for bdi in _for_store(BilledDiamondItem.objects, BilledDiamondItem)
+    ]
     cur.executemany(
         "INSERT INTO billed_items VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-        [
-            (bi.id, bi.product_id, bi.diamond_product_id, s(bi.tag), s(bi.bill_number), s(bi.phone_number),
-             int(bi.quantity or 1), s(bi.product_title), f(bi.product_weight), b(bi.deducted_stock), dt(bi.created_at))
-            for bi in _for_store(BilledItem.objects, BilledItem)
-        ],
+        billed_rows + billed_diamond_rows,
     )
     cur.executemany(
         "INSERT INTO daily_metal_rates VALUES (?,?,?,?,?,?)",
