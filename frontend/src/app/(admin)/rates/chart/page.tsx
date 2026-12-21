@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useConfigStore } from '@/store/configStore';
+import { useAuthStore } from '@/store/authStore';
 import { adminFetch } from '@/app/utils/api';
 import RateModal from '@/modals/RateModal';
 
@@ -45,6 +46,8 @@ interface PurityStats {
 
 export default function RatesChartPage() {
   const apiBaseUrl = useConfigStore((state) => state.apiBaseUrl);
+  const adminUser = useAuthStore((state) => state.adminUser);
+  const canEdit = adminUser?.role === 'owner' || adminUser?.permission === 'view_edit';
 
   const [timeframe, setTimeframe] = useState<Timeframe>('1M');
   const [selectedPurity, setSelectedPurity] = useState<PuritySelection>('24k');
@@ -375,14 +378,16 @@ export default function RatesChartPage() {
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
           </button>
 
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-black rounded-xl shadow-xs transition-transform active:scale-95 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Enter Rate</span>
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-black rounded-xl shadow-xs transition-transform active:scale-95 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Enter Rate</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -517,13 +522,15 @@ export default function RatesChartPage() {
             <div className="h-96 flex flex-col items-center justify-center space-y-3 text-center p-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">
               <Calendar className="w-8 h-8 text-slate-400 mx-auto" />
               <p className="text-sm font-semibold text-slate-700">No Rate Data Found in this Timeframe</p>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(true)}
-                className="px-3.5 py-1.5 bg-slate-900 text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-black cursor-pointer"
-              >
-                + Enter Rate
-              </button>
+              {canEdit && (
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(true)}
+                  className="px-3.5 py-1.5 bg-slate-900 text-white font-semibold text-xs rounded-lg shadow-xs hover:bg-black cursor-pointer"
+                >
+                  + Enter Rate
+                </button>
+              )}
             </div>
           ) : (
             <>

@@ -582,14 +582,16 @@ export default function BillingManagement() {
                 <span>Refresh</span>
               </button>
 
-              <button
-                type="button"
-                onClick={handleOpenAddTab}
-                className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95"
-              >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>Add Bill</span>
-              </button>
+              {canEdit && (
+                <button
+                  type="button"
+                  onClick={handleOpenAddTab}
+                  className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95"
+                >
+                  <Plus className="w-4 h-4 stroke-[2.5]" />
+                  <span>Add Bill</span>
+                </button>
+              )}
             </div>
           </div>
 
