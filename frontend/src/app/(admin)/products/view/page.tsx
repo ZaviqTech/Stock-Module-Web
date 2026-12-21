@@ -39,6 +39,7 @@ function ProductDetailContent() {
   const [product, setProduct] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
   const [isTogglingChecked, setIsTogglingChecked] = useState(false);
 
   useEffect(() => {
@@ -339,36 +340,28 @@ function ProductDetailContent() {
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            {/* Main Showcase Image */}
-            <div className="relative max-w-sm w-full h-64 sm:h-72 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center p-2 shadow-2xs">
-              <img
-                src={resolveImageUrl(allImages[selectedImageIndex])}
-                alt={product.title || product.tag || 'Product image'}
-                className="w-full h-full object-contain"
-                onError={(e: any) => {
-                  e.currentTarget.src = resolveImageUrl(allImages[selectedImageIndex]);
+          <div className="flex flex-wrap gap-3">
+            {allImages.map((img, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => {
+                  setSelectedImageIndex(idx);
+                  setIsFullscreenOpen(true);
                 }}
-              />
-            </div>
-
-            {/* Thumbnails list if multiple photos */}
-            {allImages.length > 1 && (
-              <div className="flex sm:flex-col gap-2 overflow-auto max-h-72 p-1">
-                {allImages.map((img, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setSelectedImageIndex(idx)}
-                    className={`w-14 h-14 rounded-lg border-2 overflow-hidden shrink-0 transition-all cursor-pointer ${
-                      selectedImageIndex === idx ? 'border-amber-500 ring-2 ring-amber-400/40 scale-105' : 'border-slate-200 opacity-60 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={resolveImageUrl(img)} alt={`Thumb ${idx + 1}`} className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
+                className="group relative flex-1 min-w-[160px] h-56 sm:h-64 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-400 overflow-hidden flex items-center justify-center p-2 shadow-2xs transition-all cursor-zoom-in"
+                title="Click to view full screen"
+              >
+                <img
+                  src={resolveImageUrl(img)}
+                  alt={`${product.title || product.tag || 'Product image'} ${idx + 1}`}
+                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                />
+                <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+                  Expand
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       ) : (
@@ -836,6 +829,58 @@ function ProductDetailContent() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
+      {isFullscreenOpen && allImages.length > 0 && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setIsFullscreenOpen(false)}
+        >
+          <div
+            className="relative w-full h-full flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={resolveImageUrl(allImages[selectedImageIndex])}
+              alt={product.title || product.tag || 'Product image'}
+              className="max-w-[94vw] max-h-[90vh] object-contain rounded-xl shadow-2xl"
+            />
+
+            <button
+              type="button"
+              onClick={() => setIsFullscreenOpen(false)}
+              className="fixed top-4 right-4 text-white bg-white/15 hover:bg-white/30 w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold cursor-pointer transition-colors"
+              title="Close"
+            >
+              ✕
+            </button>
+
+            {allImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setSelectedImageIndex((prev) => (prev - 1 + allImages.length) % allImages.length)}
+                  className="fixed left-4 top-1/2 -translate-y-1/2 text-white bg-white/15 hover:bg-white/30 w-11 h-11 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer transition-colors"
+                  title="Previous image"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedImageIndex((prev) => (prev + 1) % allImages.length)}
+                  className="fixed right-4 top-1/2 -translate-y-1/2 text-white bg-white/15 hover:bg-white/30 w-11 h-11 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer transition-colors"
+                  title="Next image"
+                >
+                  ›
+                </button>
+                <div className="fixed bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-semibold">
+                  {selectedImageIndex + 1} / {allImages.length}
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
