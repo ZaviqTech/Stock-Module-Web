@@ -58,6 +58,8 @@ if (typeof window !== 'undefined') {
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
+  const [isHandlingSso, setIsHandlingSso] = useState(false);
+  const ssoHandledRef = React.useRef(false);
   const [isSidebarPinned, setIsSidebarPinned] = useState(true);
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -306,11 +308,9 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
       const params = new URLSearchParams(window.location.search);
       const ssoToken = params.get('token');
       if (!ssoToken) return false;
-
-      params.delete('token');
-      const nextSearch = params.toString();
-      const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
-      window.history.replaceState({}, '', cleanUrl);
+      if (ssoHandledRef.current) return true;
+      ssoHandledRef.current = true;
+      setIsHandlingSso(true);
 
       try {
         const uuid = await resolveDeviceUuid();
@@ -330,15 +330,25 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         const token = payload.token || json.token;
 
         if (res.ok && (json.success || payload.success) && user && token) {
+          params.delete('token');
+          const nextSearch = params.toString();
+          const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+          window.history.replaceState({}, '', cleanUrl);
           useAuthStore.getState().adminLogin(user, token);
-          router.push('/products');
+          router.replace('/products');
           return true;
         }
         const errMsg = payload.error || json.error || json.message || payload.message || 'Access to Stock Module is not enabled.';
         sessionStorage.setItem('zaviq_sso_error', errMsg);
+        window.dispatchEvent(new CustomEvent('zaviq-sso-error', { detail: errMsg }));
         toast.error(errMsg);
-      } catch {
-        toast.error('Unable to verify ZavIQ Auth session.');
+      } catch (err: any) {
+        const errMsg = `Unable to verify ZavIQ Auth session (${err?.message || 'network error'}).`;
+        sessionStorage.setItem('zaviq_sso_error', errMsg);
+        window.dispatchEvent(new CustomEvent('zaviq-sso-error', { detail: errMsg }));
+        toast.error(errMsg);
+      } finally {
+        setIsHandlingSso(false);
       }
       return true;
     };
@@ -535,6 +545,16 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   }
 
   if (!isAdminAuthenticated) {
+    if (isHandlingSso) {
+      return (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#FAF7F2] select-none font-sans">
+          <div className="flex flex-col items-center space-y-3">
+            <div className="w-10 h-10 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+            <p className="text-xs font-bold text-slate-700">Signing in with ZavIQ Auth...</p>
+          </div>
+        </div>
+      );
+    }
     return <AdminLoginForm />;
   }
 

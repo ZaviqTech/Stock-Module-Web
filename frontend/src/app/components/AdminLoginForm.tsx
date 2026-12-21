@@ -32,6 +32,13 @@ export default function AdminLoginForm() {
       setError(ssoErr);
       sessionStorage.removeItem('zaviq_sso_error');
     }
+    const onSsoErr = (ev: Event) => {
+      const msg = (ev as CustomEvent<string>).detail;
+      if (msg) setError(msg);
+      sessionStorage.removeItem('zaviq_sso_error');
+    };
+    window.addEventListener('zaviq-sso-error', onSsoErr);
+    return () => window.removeEventListener('zaviq-sso-error', onSsoErr);
   }, []);
 
   const handleZavIQAuthLogin = () => {
