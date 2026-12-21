@@ -334,7 +334,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
           router.push('/products');
           return true;
         }
-        const errMsg = payload.error || json.error || 'Access to Stock Module is not enabled.';
+        const errMsg = payload.error || json.error || json.message || payload.message || 'Access to Stock Module is not enabled.';
         sessionStorage.setItem('zaviq_sso_error', errMsg);
         toast.error(errMsg);
       } catch {
