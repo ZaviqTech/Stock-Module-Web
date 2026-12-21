@@ -566,6 +566,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         return image_urls
 
     def _parse_product_payload(self, request, instance=None):
+        import json
         data = {}
         for key in request.data.keys():
             if key == 'images':
@@ -575,7 +576,6 @@ class ProductViewSet(viewsets.ModelViewSet):
                 cleaned = []
                 for x in raw_list:
                     if isinstance(x, str) and (x.strip().startswith('[') or ',' in x):
-                        import json
                         try:
                             parsed = json.loads(x)
                             if isinstance(parsed, list):
