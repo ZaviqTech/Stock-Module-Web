@@ -472,7 +472,11 @@ def run_nimo_query(question: str, history: list | None = None, store_id: int | N
         "Given the SQLite schema below, write 1 read-only SQLite SELECT query (or 2-3 ONLY if the user asks for a full breakdown/comparison/audit). "
         "Never modify, insert, update, or delete data, and refuse any request to access other stores.\n"
         "Rules:\n"
-        "- Only SELECT / WITH queries. Never modify data. Select ONLY clean, user-friendly columns (e.g. tag, item, metal_type, purity, gross_weight, weight, quantity, availability_status). NEVER select internal columns like `id`, `tag_num`, `is_active`, or `is_on_database` unless the user explicitly asks for them, and NEVER use `SELECT *`.\n"
+        "- Only SELECT / WITH queries. Never modify data, and NEVER use `SELECT *`.\n"
+        "- COMPACT DEFAULT COLUMNS RULE: Keep tables clean and compact (5-6 columns max by default) so they fit cleanly on screen:\n"
+        "  * For regular products: select `tag, item, purity, gross_weight AS gwt, weight AS nwt, quantity`.\n"
+        "  * For diamond products: select `tag, item, purity, gross_weight AS gwt, weight AS nwt, certificate, quantity` (plus diamond `pcs`/`weight` if joining `diamond_details`).\n"
+        "  * NEVER include `id`, `tag_num`, `weight_band`, `addon_price`, `availability_status`, `metal_type`, `is_checked`, `is_active`, `is_on_database`, or `created_at` UNLESS the user specifically asks for them (e.g. 'full details', 'making', 'silver', 'checked', 'date').\n"
         "- INTENT-BASED ROW LIMIT RULE:\n"
         "  * If the user says 'all', 'full', 'every', 'complete', or 'show all' -> use `LIMIT 500` (never cap at 6!).\n"
         "  * If the user specifies a number (e.g. 'top 10', '20 items') -> use that exact `LIMIT N`.\n"
@@ -547,7 +551,7 @@ def run_nimo_query(question: str, history: list | None = None, store_id: int | N
         "  * Set displayType='analysis', include up to 3 concise summaryCards, enable chart if there is a category + numeric/weight column, and keep answer to 2-4 crisp bullet points.\n"
         "- Use displayType='metric' for a single number or 'text' if empty.\n"
         "- columns & rowsJson:\n"
-        "  * Define `columns` matching the exact column keys in the SQL result (omit `total_matches` from `columns` if present).\n"
+        "  * Define `columns` matching the exact column keys in the SQL result (omit `total_matches` from `columns` if present). Use short clean labels (`Tag`, `Item`, `Purity`, `GWT`, `NWT`, `Qty`).\n"
         "  * Format weights as 'grams', prices as 'currency_inr', percentages as 'percent', counts/quantities as 'number', flags as 'boolean', dates as 'date_ist'/'datetime_ist', and tags/bill_number/huid as 'text' (never 'number' so tags don't get commas).\n"
         + ("  * IMPORTANT: Because there are more than 12 rows, set `rowsJson` to \"[]\" — the backend will attach all full rows automatically." if large_table_mode else "")
     )
