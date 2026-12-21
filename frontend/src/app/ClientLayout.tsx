@@ -310,7 +310,10 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
       if (!ssoToken) return false;
       if (ssoHandledRef.current) return true;
       ssoHandledRef.current = true;
-      setIsHandlingSso(true);
+      const alreadyAuthed = useAuthStore.getState().isAdminAuthenticated;
+      if (!alreadyAuthed) {
+        setIsHandlingSso(true);
+      }
 
       // Immediately remove token from address bar so it is never exposed
       params.delete('token');
@@ -337,7 +340,9 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
         if (res.ok && (json.success || payload.success) && user && token) {
           useAuthStore.getState().adminLogin(user, token);
-          router.replace('/products');
+          if (!alreadyAuthed && window.location.pathname === '/') {
+            router.replace('/products');
+          }
           return true;
         }
         const errMsg = payload.error || json.error || json.message || payload.message || 'Access to Stock Module is not enabled.';
