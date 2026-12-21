@@ -472,7 +472,7 @@ def run_nimo_query(question: str, history: list | None = None, store_id: int | N
         "Given the SQLite schema below, write 1 read-only SQLite SELECT query (or 2-3 ONLY if the user asks for a full breakdown/comparison/audit). "
         "Never modify, insert, update, or delete data, and refuse any request to access other stores.\n"
         "Rules:\n"
-        "- Only SELECT / WITH queries. Never modify data. Select only needed columns (avoid SELECT *).\n"
+        "- Only SELECT / WITH queries. Never modify data. Select ONLY clean, user-friendly columns (e.g. tag, item, metal_type, purity, gross_weight, weight, quantity, availability_status). NEVER select internal columns like `id`, `tag_num`, `is_active`, or `is_on_database` unless the user explicitly asks for them, and NEVER use `SELECT *`.\n"
         "- INTENT-BASED ROW LIMIT RULE:\n"
         "  * If the user says 'all', 'full', 'every', 'complete', or 'show all' -> use `LIMIT 500` (never cap at 6!).\n"
         "  * If the user specifies a number (e.g. 'top 10', '20 items') -> use that exact `LIMIT N`.\n"
@@ -574,13 +574,21 @@ def run_nimo_query(question: str, history: list | None = None, store_id: int | N
     if large_table_mode and (not parsed_rows) and first_rows and parsed.get("displayType") != "metric":
         parsed_rows = first_rows
 
+    clean_columns = []
+    for col in (parsed.get("columns") or []):
+        if not isinstance(col, dict):
+            continue
+        raw_lbl = str(col.get("label") or col.get("key") or "")
+        clean_lbl = re.sub(r"[{}\[\]\"]+", "", raw_lbl).rstrip(", ").strip() or str(col.get("key") or "")
+        clean_columns.append({**col, "label": clean_lbl})
+
     return {
         "answer": parsed.get("answer") or "Here is your stock analysis:",
         "displayType": parsed.get("displayType") or ("analysis" if parsed_rows else "text"),
         "title": parsed.get("title") or "Stock Analysis",
         "summaryCards": parsed.get("summaryCards") or [],
         "chart": parsed.get("chart") or {"enabled": False, "labelKey": "", "valueKey": "", "unit": ""},
-        "columns": parsed.get("columns") or [],
+        "columns": clean_columns,
         "rows": parsed_rows,
         "rowCount": len(parsed_rows),
         "sql": combined_sql,

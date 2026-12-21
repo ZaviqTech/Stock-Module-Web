@@ -873,9 +873,10 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                     onClick={() => adminLogout()}
                     title="Sign Out"
                     aria-label="Sign Out"
-                    className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 transition-colors cursor-pointer shrink-0"
                   >
-                    <LogOut className="w-4 h-4" />
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Logout</span>
                   </button>
                 </div>
                 <div className="mt-1 pt-1 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 font-mono px-1">
@@ -890,7 +891,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                   onClick={() => adminLogout()}
                   title="Sign Out"
                   aria-label="Sign Out"
-                  className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-md text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
