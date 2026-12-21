@@ -1712,41 +1712,43 @@ export default function ProductForm({
       
       {/* ── MASS UPLOAD BATCH NAVIGATION TOOLBAR ───────────────────────────── */}
 
-      {/* ── TOP HEADER BAR: TITLE + SWITCHER BUTTONS + CANCEL IN ONE ROW ───── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight whitespace-nowrap">
-              {viewMode ? 'View Product' : productId ? 'Edit Product' : 'Add Product'}
-            </h2>
-            {viewMode && tag && (
-              <span className="text-xs font-mono font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">
-                {tag}
-              </span>
-            )}
+      {/* ── TOP HEADER BAR (only shown when standalone, not inside AdminProducts wrapper) ───── */}
+      {(!onCancel || viewMode) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight whitespace-nowrap">
+                {viewMode ? 'View Product' : productId ? 'Edit Product' : 'Add Product'}
+              </h2>
+              {viewMode && tag && (
+                <span className="text-xs font-mono font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">
+                  {tag}
+                </span>
+              )}
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          {viewMode && canEdit && (
+          <div className="flex items-center gap-2">
+            {viewMode && canEdit && (
+              <button
+                type="button"
+                onClick={() => setViewMode(false)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95"
+              >
+                <Edit className="w-3.5 h-3.5" />
+                <span>Edit Product</span>
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setViewMode(false)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95"
+              onClick={() => (onCancel ? onCancel() : router.push('/products'))}
+              className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
             >
-              <Edit className="w-3.5 h-3.5" />
-              <span>Edit Product</span>
+              {viewMode ? 'Back to List' : 'Cancel'}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => (onCancel ? onCancel() : router.push('/products'))}
-            className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-          >
-            {viewMode ? 'Back to List' : 'Cancel'}
-          </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ─────────────────────────────────────────────────────────────────── */}
       {/* ── MAIN PRODUCT SECTION ─────────────────────────────────────────── */}

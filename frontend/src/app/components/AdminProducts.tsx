@@ -847,6 +847,7 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
   const searchParams = useSearchParams();
 
   // Handle ?edit=ID URL parameter (e.g. from /products/view?id=...)
+  const prevEditParamRef = React.useRef<string | null>(null);
   useEffect(() => {
     const editId = searchParams.get('edit');
     if (editId) {
@@ -855,8 +856,21 @@ export default function AdminProducts({ defaultTab = 'products' }: { defaultTab?
         setEditingProductId(numId);
         setIsCreatingProduct(true);
       }
+    } else if (prevEditParamRef.current) {
+      setEditingProductId(null);
+      setIsCreatingProduct(false);
     }
+    prevEditParamRef.current = editId;
   }, [searchParams]);
+
+  useEffect(() => {
+    const onReset = () => {
+      setIsCreatingProduct(false);
+      setEditingProductId(null);
+    };
+    window.addEventListener('zaviq-reset-products-view', onReset);
+    return () => window.removeEventListener('zaviq-reset-products-view', onReset);
+  }, []);
 
   const clearEditParam = () => {
     try {
