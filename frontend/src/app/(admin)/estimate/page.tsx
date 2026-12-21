@@ -1093,87 +1093,107 @@ function generateReceiptRasterEscPos(
     setEstimateDateStr(formatDisplayDateTime(new Date()));
 
     const receiptEl = receiptRef.current || document.getElementById('estimate-thermal-receipt');
-    const px = receiptEl?.scrollHeight || receiptEl?.offsetHeight || 300;
-    // Calculate exact rendered height: 1px = ~0.264583 mm + 2mm safety margin
-    const exactMm = Math.max(40, Math.ceil(px * 0.264583) + 2);
-    setPrintHeightMm(exactMm);
-
-    const widthMm = is80 ? '80mm' : '40mm';
-    const contentWidthMm = is80 ? '72mm' : '38mm';
-    const sideMarginMm = is80 ? '4mm' : '1mm';
-
-    // Inject exact dynamic page size rule immediately before printing
-    const styleId = 'dynamic-thermal-page-style';
-    let styleEl = document.getElementById(styleId) as HTMLStyleElement;
-    if (!styleEl) {
-      styleEl = document.createElement('style');
-      styleEl.id = styleId;
-      document.head.appendChild(styleEl);
+    if (!receiptEl) {
+      setIsPrinting(false);
+      return;
     }
 
-    styleEl.innerHTML = `
-      @page {
-        size: ${widthMm} ${exactMm}mm;
-        margin: 0mm;
+    // Remove any stale dynamic style from earlier versions
+    document.getElementById('dynamic-thermal-page-style')?.remove();
+
+    // Print via an isolated hidden iframe (clean, no app layout/URLs/headers)
+    const oldFrame = document.getElementById('estimate-print-iframe');
+    if (oldFrame) oldFrame.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'estimate-print-iframe';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    iframe.style.visibility = 'hidden';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentDocument || iframe.contentWindow?.document;
+    if (!doc) {
+      iframe.remove();
+      setIsPrinting(false);
+      return;
+    }
+
+    const headStyles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+      .filter((el) => el.id !== 'dynamic-thermal-page-style')
+      .map((el) => el.outerHTML)
+      .join('\n');
+
+    doc.open();
+    doc.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title></title>
+  ${headStyles}
+  <style>
+    @page {
+      size: auto;
+      margin: 0;
+    }
+    html, body {
+      width: 100% !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+      overflow: visible !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    #estimate-thermal-receipt,
+    #estimate-thermal-receipt.estimate-receipt-box {
+      position: static !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: clamp(3mm, 3.5vw, 10mm) !important;
+      font-size: clamp(10px, 2.4vw, 15px) !important;
+      line-height: 1.45 !important;
+      box-sizing: border-box !important;
+      border: none !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    @media (min-width: 120mm) {
+      #estimate-thermal-receipt,
+      #estimate-thermal-receipt.estimate-receipt-box {
+        zoom: 1.35;
       }
-      @media print {
-        html, body {
-          width: ${widthMm} !important;
-          height: ${exactMm}mm !important;
-          min-height: 0 !important;
-          max-height: ${exactMm}mm !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          overflow: hidden !important;
-          background: #ffffff !important;
-          color: #000000 !important;
-        }
-        body * {
-          visibility: hidden !important;
-        }
-        #estimate-thermal-receipt,
-        #estimate-thermal-receipt * {
-          visibility: visible !important;
-        }
-        #estimate-thermal-receipt {
-          position: fixed !important;
-          left: ${sideMarginMm} !important;
-          top: 0 !important;
-          width: ${contentWidthMm} !important;
-          min-width: ${contentWidthMm} !important;
-          max-width: ${contentWidthMm} !important;
-          margin: 0 !important;
-          padding: ${is80 ? '2mm 1mm' : '1.5mm 0.5mm'} !important;
-          box-sizing: border-box !important;
-          display: block !important;
-          border: none !important;
-          box-shadow: none !important;
-          background: #ffffff !important;
-          color: #000000 !important;
-        }
-      }
-    `;
+    }
+  </style>
+</head>
+<body>
+  ${receiptEl.outerHTML}
+</body>
+</html>`);
+    doc.close();
 
     setTimeout(() => {
-      const prevTitle = typeof document !== 'undefined' ? document.title : '';
       try {
-        if (typeof document !== 'undefined') document.title = '';
-      } catch {}
-
-      if (typeof window !== 'undefined') {
-        window.print();
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+      } finally {
+        setTimeout(() => {
+          iframe.remove();
+        }, 1000);
+        const nextNum = bumpEstimateNumber(estimateNumber);
+        setEstimateNumber(nextNum);
+        setIsPrinting(false);
       }
-
-      setTimeout(() => {
-        try {
-          if (typeof document !== 'undefined') document.title = prevTitle;
-        } catch {}
-      }, 500);
-
-      const nextNum = bumpEstimateNumber(estimateNumber);
-      setEstimateNumber(nextNum);
-      setIsPrinting(false);
-    }, 60);
+    }, 180);
   };
 
   const handleReset = () => {
@@ -1206,7 +1226,7 @@ function generateReceiptRasterEscPos(
         }
         @page {
           size: auto;
-          margin: 6mm;
+          margin: 0;
         }
         @media print {
           html,
@@ -1232,14 +1252,14 @@ function generateReceiptRasterEscPos(
             visibility: visible !important;
           }
           #estimate-thermal-receipt.estimate-receipt-box {
-            position: absolute !important;
+            position: fixed !important;
             left: 0 !important;
             top: 0 !important;
             width: 100% !important;
             min-width: 0 !important;
             max-width: 100% !important;
             margin: 0 !important;
-            padding: 4mm !important;
+            padding: clamp(3mm, 3.5vw, 10mm) !important;
             font-size: clamp(10px, 2.4vw, 15px) !important;
             line-height: 1.45 !important;
             box-sizing: border-box !important;
@@ -1248,6 +1268,11 @@ function generateReceiptRasterEscPos(
             box-shadow: none !important;
             background: #ffffff !important;
             color: #000000 !important;
+          }
+          @media (min-width: 120mm) {
+            #estimate-thermal-receipt.estimate-receipt-box {
+              zoom: 1.35;
+            }
           }
         }
       `}</style>
