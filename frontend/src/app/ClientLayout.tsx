@@ -345,11 +345,18 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
           }
           return true;
         }
-        const errMsg = payload.error || json.error || json.message || payload.message || 'Access to Stock Module is not enabled.';
+        if (alreadyAuthed) {
+          return true;
+        }
+        const rawErr = payload.error || json.error || json.message || payload.message || 'Access to Stock Module is not enabled.';
+        const errMsg = res.status === 401 ? 'Your ZavIQ Auth session expired. Please sign in again.' : rawErr;
         sessionStorage.setItem('zaviq_sso_error', errMsg);
         window.dispatchEvent(new CustomEvent('zaviq-sso-error', { detail: errMsg }));
         toast.error(errMsg);
       } catch (err: any) {
+        if (alreadyAuthed) {
+          return true;
+        }
         const errMsg = `Unable to verify ZavIQ Auth session (${err?.message || 'network error'}).`;
         sessionStorage.setItem('zaviq_sso_error', errMsg);
         window.dispatchEvent(new CustomEvent('zaviq-sso-error', { detail: errMsg }));
